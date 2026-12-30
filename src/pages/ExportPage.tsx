@@ -1,6 +1,10 @@
-import { Download, FileJson, FileSpreadsheet } from "lucide-react";
+import { Download, FileJson, FileSpreadsheet, Printer, QrCode } from "lucide-react";
 
-export function ExportPage() {
+interface ExportPageProps {
+  navigate: (to: string) => void;
+}
+
+export function ExportPage({ navigate }: ExportPageProps) {
   return (
     <div className="stack-lg">
       <div className="page-header">
@@ -51,6 +55,34 @@ export function ExportPage() {
               <a className="btn btn-primary" href="/api/export.csv" download>
                 <Download size={16} aria-hidden="true" />
                 Download CSV history
+              </a>
+            </div>
+          </div>
+
+          <div className="export-card">
+            <div className="stack-sm">
+              <span className="icon-tile tile-location" aria-hidden="true">
+                <QrCode size={20} />
+              </span>
+              <div className="stack-xs">
+                <h2>Print QR Labels</h2>
+                <p className="muted-sm">
+                  Generate printable Avery 5160, Avery 5163, or plain-paper QR stickers to put on physical equipment,
+                  shutoffs, and panels.
+                </p>
+              </div>
+            </div>
+            <div>
+              <a
+                className="btn btn-primary"
+                href="/labels"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate("/labels");
+                }}
+              >
+                <Printer size={16} aria-hidden="true" />
+                Print QR labels
               </a>
             </div>
           </div>

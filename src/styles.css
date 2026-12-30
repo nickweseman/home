@@ -82,6 +82,13 @@
   --skeleton-base: #e9e5dd;
   --skeleton-shine: #f5f2ec;
 
+  /* Printable label surface (always high-contrast black on white, regardless of theme) */
+  --print-bg: #ffffff;
+  --print-ink: #000000;
+  --print-muted: #262626;
+  --print-cut: #8c8c8c;
+  --print-guide: #e5e7eb;
+
   /* Spacing scale */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -2248,6 +2255,426 @@ button.kpi-card.active {
 }
 
 /* ==========================================================================
+   Printable QR Labels (/labels)
+   ========================================================================== */
+
+.labels-print-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.labels-print-hint svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--accent-text);
+}
+
+.labels-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (min-width: 1040px) {
+  .labels-workspace {
+    grid-template-columns: 360px minmax(0, 1fr);
+  }
+}
+
+.preset-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.preset-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast);
+}
+
+.preset-option:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.preset-option-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.preset-option input[type="radio"] {
+  margin-top: 3px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.preset-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.preset-option-text strong {
+  font-size: var(--text-sm);
+  color: var(--text);
+}
+
+.labels-copies-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.labels-copies-field {
+  width: 132px;
+  flex-shrink: 0;
+}
+
+.labels-count-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: 2px;
+}
+
+.labels-count-big {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.labels-picker-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.labels-archived-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.labels-archived-toggle input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+}
+
+.labels-asset-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-height: 440px;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-2);
+}
+
+.labels-asset-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  min-height: 44px;
+  transition: background var(--ease-fast), border-color var(--ease-fast);
+}
+
+.labels-asset-row:hover {
+  background: var(--surface-hover);
+}
+
+.labels-asset-row-selected {
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+
+.labels-asset-row input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.labels-asset-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.labels-asset-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.labels-asset-room {
+  font-size: var(--text-xs);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.labels-asset-badge {
+  flex-shrink: 0;
+}
+
+.labels-preview-col {
+  min-width: 0;
+  width: 100%;
+}
+
+.labels-sheets-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.label-sheet-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: center;
+  max-width: 100%;
+}
+
+.label-sheet-caption {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.label-sheet-preview-frame {
+  width: var(--preview-frame-w);
+  height: var(--preview-frame-h);
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-strong);
+  background: var(--print-bg);
+}
+
+/* Physical US Letter label sheet — identical grid math on screen and in print */
+.label-sheet {
+  box-sizing: border-box;
+  width: var(--sheet-w);
+  height: var(--sheet-h);
+  padding: var(--margin-top) var(--margin-right) var(--margin-bottom) var(--margin-left);
+  background: var(--print-bg);
+  color: var(--print-ink);
+  color-scheme: light only;
+  forced-color-adjust: none;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  transform: scale(var(--preview-scale));
+  transform-origin: top left;
+}
+
+.label-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--label-w));
+  grid-auto-rows: var(--label-h);
+  column-gap: var(--gap-x);
+  row-gap: var(--gap-y);
+  align-content: start;
+  justify-content: start;
+}
+
+.label-cell {
+  box-sizing: border-box;
+  width: var(--label-w);
+  height: var(--label-h);
+  background: var(--print-bg);
+  color: var(--print-ink);
+  overflow: hidden;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* Subtle preview guide on screen for non-cut-line Avery sheets (removed in print) */
+@media screen {
+  .label-cell:not(.label-cell-cut) {
+    outline: 0.5pt dashed var(--print-guide);
+    outline-offset: -0.5pt;
+  }
+}
+
+.label-cell-cut {
+  border: 0.5pt dashed var(--print-cut);
+}
+
+.label-cell-horizontal {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.06in;
+  padding: 0.06in 0.08in 0.06in 0.06in;
+}
+
+.label-cell-large {
+  gap: 0.14in;
+  padding: 0.12in 0.16in 0.12in 0.12in;
+}
+
+.label-cell-square {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  gap: 0.04in;
+  padding: 0.08in 0.08in 0.07in;
+}
+
+.label-qr-box {
+  width: var(--qr-size);
+  height: var(--qr-size);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--print-bg);
+}
+
+.label-qr-img,
+.label-qr-placeholder {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.label-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  width: 100%;
+  gap: 0.025in;
+}
+
+.label-cell-square .label-meta {
+  align-items: center;
+  gap: 0.015in;
+}
+
+.label-name {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 9pt;
+  line-height: 1.15;
+  color: var(--print-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+}
+
+.label-cell-large .label-name {
+  font-size: 14pt;
+  line-height: 1.15;
+}
+
+.label-cell-square .label-name {
+  font-size: 8.5pt;
+  -webkit-line-clamp: 1;
+  white-space: nowrap;
+  display: block;
+  width: 100%;
+}
+
+.label-room {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 7.5pt;
+  line-height: 1.15;
+  color: var(--print-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.label-cell-large .label-room {
+  font-size: 10.5pt;
+}
+
+.label-cell-square .label-room {
+  font-size: 7pt;
+}
+
+.label-url {
+  font-family: var(--font-mono);
+  font-size: 5.8pt;
+  line-height: 1.2;
+  color: var(--print-muted);
+  word-break: break-all;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.label-cell-large .label-url {
+  font-size: 8pt;
+  margin-top: 0.04in;
+}
+
+.label-cell-square .label-url {
+  font-size: 5.5pt;
+  -webkit-line-clamp: 1;
+  white-space: nowrap;
+  display: block;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
    Reduced Motion & Print
    ========================================================================== */
 
@@ -2263,11 +2690,77 @@ button.kpi-card.active {
 }
 
 @media print {
+  html,
+  body,
+  #root {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: var(--print-bg) !important;
+    color: var(--print-ink) !important;
+    color-scheme: light only !important;
+    forced-color-adjust: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   .sidebar,
   .mobile-topbar,
   .mobile-tabbar,
   .mobile-footer,
-  .toast-viewport {
+  .toast-viewport,
+  .no-print {
     display: none !important;
+  }
+
+  .app-shell,
+  .app-body,
+  .main-content,
+  .labels-page,
+  .labels-workspace,
+  .labels-preview-col,
+  .labels-sheets-stack {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    width: auto !important;
+    min-height: 0 !important;
+    background: var(--print-bg) !important;
+  }
+
+  .label-sheet-block {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .label-sheet-block:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .label-sheet-preview-frame {
+    width: auto !important;
+    height: auto !important;
+    max-width: none !important;
+    overflow: visible !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .label-sheet {
+    transform: none !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
   }
 }

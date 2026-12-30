@@ -612,6 +612,52 @@ Acceptance:
   bundle size before/after reported (3D chunk stays lazy); no API/schema/MCP/
   auth files changed; no alert/Todoist/cron/upload code added.
 
+### Phase 7 — Printable QR Labels (Amendment approved by Nick, 2026-12-30)
+Additive client-side feature ONLY — zero API, schema, MCP, auth, or data
+changes. All settled Decisions stand unchanged (Nick-only Access, no uploads,
+no alerts/Todoist/cron, warranty lives here, unknown stays unknown).
+- **Route & entry points:** Lazy-loaded `/labels` route (NOT a nav tab;
+  mobile tab bar stays 4 items). Reachable from a "Print QR labels" card on
+  `/export` and a "Print label" button on `/assets/:id` linking to
+  `/labels?asset=<id>` with that asset preselected.
+- **Canonical URL rule:** Every QR sticker encodes the hardcoded canonical
+  production URL `https://home.nickweseman.com/assets/<asset-id>` (never
+  `window.location.origin`), so labels printed from localhost or preview
+  deployments still scan to production. Contains only the asset slug (no
+  tokens or data); Cloudflare Access PIN still gates the target page.
+- **Client-side generation:** Generated in-browser via `qrcode` (crisp SVG,
+  ISO quiet zone, zero external QR API calls, no server endpoint). Always
+  black on white regardless of app light/dark theme.
+- **Picker & presets:** Checkbox list of assets (name, room if set, status
+  pill), Select all / Select none, search filter, archived excluded by
+  default with an "Include archived" toggle, location assets included.
+  Copies per asset (1–10) with live label and sheet counts. Three US Letter
+  presets with named spec constants and unit-tested layout math: Avery 5160
+  (30/sheet, 1" × 2.625", 3×10), Avery 5163 (10/sheet, 2" × 4", 2×5), and
+  Plain paper grid (20/sheet, 2" × 2", 4×5 with dashed cut lines).
+- **Preview & print:** Live paginated preview using the same physical-inch
+  layout as print (`@page` Letter with preset margins, app chrome hidden,
+  labels never split across pages), plus a one-line alignment/scaling hint.
+Acceptance:
+- A7.1 `/labels` renders behind Access; picker lists all 22 seeded assets
+  (archived excluded by default); `?asset=water-heater` preselects only it;
+  Export and Asset Detail entry points work; desktop 1280px + mobile 390px
+  screenshots.
+- A7.2 Rendered QR decoded from screenshot/PDF equals exact
+  `https://home.nickweseman.com/assets/water-heater`; unit test covers
+  canonical URL builder and slug encoding.
+- A7.3 Preset unit tests assert label counts (30 / 10 / 20) and pagination
+  (`22 × 2` on 5160 = 44 labels = 2 sheets); preview screenshot per preset.
+- A7.4 Headless print-to-PDF of a full Avery 5160 sheet confirms US Letter
+  page size, exact page count, 1" × 2.625" label dimensions, and no app
+  chrome.
+- A7.5 `typecheck`, `build`, `test` pass; `git diff --stat` shows no changes
+  under `functions/`, `migrations/`, `shared/` (except build meta), or MCP
+  code; live unauthenticated `/labels` → 302 Access, `POST /mcp` → 401;
+  bundle size before/after reported (`LabelsPage` lazy-loaded).
+- A7.6 `SPEC.md` updated with dated Phase 7 entry (`2026-12-30`); `AGENTS.md`
+  updated; deployed to production (`master`) and live build SHA reported.
+
 ## Out of scope v1 (cut 2026-12-30 — do not re-add without Nick)
 
 - Real house 3D model content (`.blend`/`.glb` — never committed to repo; lives in R2 behind Access when created later), model upload UI, manual coordinates.

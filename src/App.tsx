@@ -12,11 +12,16 @@ const House3DPage = lazy(() =>
   import("./pages/House3DPage").then((m) => ({ default: m.House3DPage }))
 );
 
+const LabelsPage = lazy(() =>
+  import("./pages/LabelsPage").then((m) => ({ default: m.LabelsPage }))
+);
+
 type Route =
   | { kind: "home" }
   | { kind: "asset"; id: string }
   | { kind: "history" }
   | { kind: "export" }
+  | { kind: "labels" }
   | { kind: "3d" };
 
 function matchRoute(pathname: string): Route {
@@ -24,6 +29,7 @@ function matchRoute(pathname: string): Route {
   if (clean === "/3d") return { kind: "3d" };
   if (clean === "/history") return { kind: "history" };
   if (clean === "/export") return { kind: "export" };
+  if (clean === "/labels") return { kind: "labels" };
   const assetMatch = /^\/assets\/([^/]+)$/.exec(clean);
   if (assetMatch) return { kind: "asset", id: decodeURIComponent(assetMatch[1]) };
   return { kind: "home" };
@@ -41,6 +47,8 @@ function pageTitleForRoute(route: Route): string {
       return "Service History";
     case "export":
       return "Export & Backup";
+    case "labels":
+      return "Print QR Labels";
   }
 }
 
@@ -153,7 +161,19 @@ export function App() {
               </Suspense>
             )}
             {route.kind === "history" && <HistoryPage navigate={navigate} />}
-            {route.kind === "export" && <ExportPage />}
+            {route.kind === "export" && <ExportPage navigate={navigate} />}
+            {route.kind === "labels" && (
+              <Suspense
+                fallback={
+                  <div className="card stack-md" aria-busy="true" aria-label="Loading QR label printer">
+                    <span className="skeleton skeleton-title" style={{ width: "30%" }} />
+                    <span className="skeleton" style={{ height: "360px", borderRadius: "var(--radius-lg)" }} />
+                  </div>
+                }
+              >
+                <LabelsPage navigate={navigate} />
+              </Suspense>
+            )}
           </main>
 
           <footer className="mobile-footer">

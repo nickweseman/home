@@ -11,6 +11,7 @@ import {
   Eye,
   Pencil,
   Plus,
+  QrCode,
   RotateCcw,
   ShieldCheck,
   Trash2,
@@ -533,6 +534,17 @@ export function AssetDetailPage({ assetId, navigate }: AssetDetailPageProps) {
             >
               <Box size={16} aria-hidden="true" />
               View in 3D
+            </a>
+            <a
+              href={`/labels?asset=${encodeURIComponent(asset.id)}`}
+              className="btn"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate(`/labels?asset=${encodeURIComponent(asset.id)}`);
+              }}
+            >
+              <QrCode size={15} aria-hidden="true" />
+              Print label
             </a>
             <button type="button" className="btn" onClick={() => setEditingAsset((v) => !v)}>
               {editingAsset ? (
