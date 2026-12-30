@@ -416,12 +416,19 @@ export async function handleAuthorizePost(
 async function parseTokenRequestParams(request: Request): Promise<Record<string, string>> {
   const ct = request.headers.get("Content-Type") ?? "";
   if (ct.includes("application/json")) {
-    const json = (await request.json()) as Record<string, unknown>;
-    const out: Record<string, string> = {};
-    for (const [k, v] of Object.entries(json)) {
-      if (v !== null && v !== undefined) out[k] = String(v);
+    const text = await request.text();
+    if (!text.trim()) return {};
+    try {
+      const json = JSON.parse(text) as Record<string, unknown>;
+      if (typeof json !== "object" || json === null || Array.isArray(json)) return {};
+      const out: Record<string, string> = {};
+      for (const [k, v] of Object.entries(json)) {
+        if (v !== null && v !== undefined) out[k] = String(v);
+      }
+      return out;
+    } catch {
+      return {};
     }
-    return out;
   }
   const text = await request.text();
   const params = new URLSearchParams(text);

@@ -7,16 +7,15 @@ Home repair and maintenance tracker dashboard + MCP endpoint, hosted on Cloudfla
 - **Phase 0 (Scaffold):** Complete (`5a6468a`).
 - **Phase 1 (Data layer, seed, status, API):** Complete (`8bca46d`).
 - **Phase 2 (Dashboard):** Complete (`1fd11c9`). Mobile-first React SPA (`/`, `/assets/:id`, `/history`, `/export`) wired to `/api/*`, verified in headless Chromium at 390×844 (A2.1–A2.6, zero 3D code).
-- **Phase 3 (MCP + dual auth):** Complete. D1 OAuth migration (`0003_oauth.sql`), `/mcp` Streamable HTTP JSON-RPC 2.0 endpoint with all 10 tools, static bearer token + OAuth 2.1 (PKCE S256, DCR, consent screen with CSRF, refresh rotation + family reuse revocation, audience binding, least-privilege scopes `home:read` / `home:write`), discovery endpoints (`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`), `scripts/mint-token.mjs`, and HTTP end-to-end self-test (`scripts/oauth-selftest.mjs`). **OAuth implemented and self-tested; Gemini UI unconfirmed.**
-- **Phase 4 (Deploy + Access + verification):** Waiting on owner's Cloudflare account/deploy/Access/secret steps (checklist handed off). Live production checks (A4.1–A4.6) will run once deployed.
+- **Phase 3 (MCP + dual auth):** Complete (`11152c6`). D1 OAuth migration (`0003_oauth.sql`), `/mcp` Streamable HTTP JSON-RPC 2.0 endpoint with all 10 tools, static bearer token + OAuth 2.1 (PKCE S256, DCR, consent screen with CSRF, refresh rotation + family reuse revocation, audience binding, least-privilege scopes `home:read` / `home:write`), discovery endpoints (`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`), `scripts/mint-token.mjs`, and HTTP end-to-end self-test (`scripts/oauth-selftest.mjs`). **OAuth implemented and self-tested; Gemini UI unconfirmed.**
+- **Phase 4 (Deploy + Access + verification):** Deployed to Cloudflare Pages (`home` → `home-2v7.pages.dev` + custom domain), D1 `home-db` created and migrated (`0001`–`0003`, 22 seeded assets / 13 rules), `MCP_BEARER_TOKEN_HASH` secret set (raw token delivered to clipboard via `npm run mint:token`), and 3 Cloudflare Access apps configured (whole host + `*.pages.dev` Nick-only One-time PIN, `/mcp` AI bypass, OAuth machine endpoints AI bypass). Live unauthenticated checks **A4.1, A4.3 (no-auth 401), A4.4, A4.5** verified passing; awaiting owner's one-time PIN login to confirm **A4.2**, **A4.3 (bearer round-trip)**, and **A4.6** (and optional Gemini UI check).
 - **Tests:** 17 passing across `tests/scaffold.test.ts`, `tests/status.test.ts`, `tests/api.test.ts`, `tests/mcp-oauth.test.ts`.
 
 ## Where work picks up next
 
-Complete **Phase 4 (Deploy + Access + verification)** after the owner completes the Cloudflare Pages, D1, Access, and secret setup checklist:
-1. Update `wrangler.jsonc` with the real production D1 `database_id` (if managing migrations from CLI) and apply migrations remotely (`npm run db:migrate:remote`).
-2. Push `master` to GitHub and verify production deploy build SHA in the footer.
-3. Run live acceptance verification for A4.1–A4.6 against the custom domain and `*.pages.dev`, clean up any labeled test records, and mark Phase 4 complete in `AGENTS.md`.
+1. Owner performs one-time PIN login on the custom domain to verify **A4.2** (seeded dashboard + `/assets/water-heater` cold deep link + footer build SHA) and **A4.6** (`/export` JSON backup download).
+2. Owner (or an MCP client configured with the bearer token from password manager) runs **A4.3** authenticated `tools/list` + read/write round-trip, and optionally tests connecting Gemini custom MCP.
+3. Once owner confirms Gemini connects, update the Gemini wording from `"OAuth implemented and self-tested; Gemini UI unconfirmed"` to confirmed.
 
 ## Layout
 
@@ -126,4 +125,5 @@ npx wrangler d1 execute home-db --remote --command "DELETE FROM oauth_tokens; DE
 - 2026-12-30: Phase 0 scaffold created (`5a6468a`).
 - 2026-12-30: Phase 1 data layer, migrations, idempotent seed, status logic, and `/api/*` Pages Functions completed (`8bca46d`).
 - 2026-12-30: Phase 2 mobile-first React dashboard completed and verified in headless Chromium at 390×844 (`1fd11c9`).
-- 2026-12-30: Phase 3 MCP (10 tools) + dual auth (static bearer + OAuth 2.1 PKCE/DCR/rotation) completed and self-tested (17 tests passing; HTTP self-test passed).
+- 2026-12-30: Phase 3 MCP (10 tools) + dual auth (static bearer + OAuth 2.1 PKCE/DCR/rotation) completed and self-tested (`11152c6`; 17 tests passing; HTTP self-test passed).
+- 2026-12-30: Phase 4 deployed to Cloudflare Pages + D1 `home-db` + custom domain + 3 Cloudflare Access apps; live unauthenticated checks A4.1, A4.3 (401), A4.4, A4.5 verified passing.
