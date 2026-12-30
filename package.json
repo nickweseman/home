@@ -14,6 +14,7 @@
     "dev": "npm run build && npx wrangler pages dev dist --port 8788",
     "db:migrate:local": "npx wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "npx wrangler d1 migrations apply DB --remote",
+    "mint:token": "node scripts/mint-token.mjs",
     "pages:functions:build": "npx wrangler pages functions build --outdir .wrangler/tmp-functions-check"
   },
   "dependencies": {
