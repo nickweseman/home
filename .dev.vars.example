@@ -1,0 +1,8 @@
+# Cloudflare Pages Functions secrets (names only — never commit values)
+# Used in Phase 3+ for MCP dual auth:
+MCP_BEARER_TOKEN_HASH=
+# Optional static OAuth client fallback (DCR is primary):
+OAUTH_STATIC_CLIENT_ID=
+OAUTH_STATIC_CLIENT_SECRET_HASH=
+# Public origin override for local OAuth testing (production defaults to https://home.nickweseman.com):
+PUBLIC_ORIGIN=

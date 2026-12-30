@@ -1,0 +1,12 @@
+node_modules/
+dist/
+shared/buildMeta.ts
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.dev.vars.example
+.claude/
+*.log
+.DS_Store
+Thumbs.db
