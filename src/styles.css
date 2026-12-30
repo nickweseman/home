@@ -645,6 +645,138 @@ h3 {
   color: var(--muted);
 }
 
+/* 3D Viewer layout (side panel on desktop, bottom sheet on mobile) */
+.main-content-wide {
+  max-width: 1200px;
+}
+
+.viewer-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+@media (min-width: 820px) {
+  .viewer-layout.has-panel {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+
+.viewer-stage-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.viewer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.viewer-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  align-items: center;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.dot-overdue { background: var(--overdue); }
+.dot-due_soon { background: var(--due-soon); }
+.dot-ok { background: var(--ok); }
+.dot-unknown { background: var(--unknown); }
+
+.viewer-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 56vh;
+  min-height: 320px;
+  max-height: 640px;
+  background: #eef2f7;
+}
+
+.viewer-canvas-host {
+  width: 100%;
+  height: 100%;
+}
+
+.viewer-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(238, 242, 247, 0.86);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.viewer-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem;
+  max-height: 68vh;
+  overflow-y: auto;
+}
+
+.viewer-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.viewer-panel-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.panel-section {
+  border-top: 1px solid var(--border);
+  padding-top: 0.6rem;
+}
+
+.panel-list-item {
+  padding: 0.45rem 0;
+}
+
+.row-button {
+  width: 100%;
+  background: transparent;
+  border: none;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
 @media print {
   .build-footer {
     display: none;

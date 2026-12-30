@@ -433,6 +433,16 @@ export function AssetDetailPage({ assetId, navigate }: AssetDetailPageProps) {
         )}
 
         <div className="actions-row">
+          <a
+            href={`/3d?asset=${encodeURIComponent(asset.id)}`}
+            className="btn btn-primary"
+            onClick={(e) => {
+              e.preventDefault();
+              navigate(`/3d?asset=${encodeURIComponent(asset.id)}`);
+            }}
+          >
+            View in 3D
+          </a>
           <button type="button" className="btn" onClick={() => setEditingAsset((v) => !v)}>
             {editingAsset ? "Close edit" : "Edit asset"}
           </button>

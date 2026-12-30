@@ -7,6 +7,9 @@ shared/buildMeta.ts
 .env.*
 !.dev.vars.example
 .claude/
+/house.glb
+*.blend
+*.blend1
 *.log
 .DS_Store
 Thumbs.db
