@@ -5,15 +5,15 @@ Home repair and maintenance tracker dashboard + MCP endpoint, hosted on Cloudfla
 ## Status (as of 2026-12-30)
 
 - **Phase 0 (Scaffold):** Complete (`5a6468a`).
-- **Phase 1 (Data layer, seed, status, API):** Complete. D1 migrations (`0001_initial.sql`, `0002_seed.sql`), pure status computation (`shared/status.ts`), strict request validation rejecting unknown fields (`shared/validation.ts`), shared repository (`functions/_lib/repo.ts`), and all `/api/*` Pages Functions implemented and verified against in-memory SQLite + local D1.
-- **Phase 2 (Dashboard):** Not started.
+- **Phase 1 (Data layer, seed, status, API):** Complete (`8bca46d`).
+- **Phase 2 (Dashboard):** Complete. Mobile-first React SPA (`/`, `/assets/:id`, `/history`, `/export`) wired to `/api/*`, verified in Chromium at 390×844 mobile viewport (zero console/network errors, zero horizontal scroll, cold deep link `/assets/water-heater`, baseline flip to overdue, service log flip to ok + unmatched category warning, watch resolve/reopen, history totals, export links, grep verified zero 3D code).
 - **Phase 3 (MCP + dual auth):** Not started.
 - **Phase 4 (Deploy + Access + verification):** Not started.
 - **Tests:** 13 passing across `tests/scaffold.test.ts`, `tests/status.test.ts`, `tests/api.test.ts`.
 
 ## Where work picks up next
 
-Start **Phase 2** per `SPEC.md`: build the mobile-first React SPA dashboard (`/`, `/assets/:id`, `/history`, `/export`) wired to `/api/*`, verify all A2.1–A2.6 criteria including 390px mobile screenshots and grep proof of zero 3D code.
+Start **Phase 3** per `SPEC.md`: add OAuth D1 tables migration (`0003_oauth.sql`), dual auth (static bearer token hash + OAuth 2.1 with PKCE S256, DCR, consent screen with CSRF, refresh rotation + family reuse revocation, audience binding, least-privilege scopes `home:read` / `home:write`), discovery endpoints (`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`), `/mcp` Streamable HTTP JSON-RPC 2.0 endpoint with all 10 tools, mint-token script, and full automated tests + self-test.
 
 ## Layout
 
@@ -74,4 +74,5 @@ Start **Phase 2** per `SPEC.md`: build the mobile-first React SPA dashboard (`/`
 ## History
 
 - 2026-12-30: Phase 0 scaffold created (`5a6468a`).
-- 2026-12-30: Phase 1 data layer, migrations, idempotent seed, status logic, and `/api/*` Pages Functions completed (13 tests passing; local D1 migrations applied).
+- 2026-12-30: Phase 1 data layer, migrations, idempotent seed, status logic, and `/api/*` Pages Functions completed (`8bca46d`).
+- 2026-12-30: Phase 2 mobile-first React dashboard completed and verified in headless Chromium at 390×844 (A2.1–A2.6).
