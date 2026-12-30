@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "deploy:migrate": "node scripts/deploy-migrate.mjs",
     "build:meta": "node scripts/build-meta.mjs",
-    "build": "npm run build:meta && vite build",
+    "build": "npm run deploy:migrate && npm run build:meta && vite build",
     "pretypecheck": "npm run build:meta",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.functions.json --noEmit",
     "pretest": "npm run build:meta",
@@ -13,7 +14,6 @@
     "dev:ui": "vite",
     "dev": "npm run build && npx wrangler pages dev dist --port 8788",
     "db:migrate:local": "npx wrangler d1 migrations apply DB --local",
-    "db:migrate:remote": "npx wrangler d1 migrations apply DB --remote",
     "mint:token": "node scripts/mint-token.mjs",
     "generate:placeholder": "node scripts/generate-placeholder.mjs",
     "pages:functions:build": "npx wrangler pages functions build --outdir .wrangler/tmp-functions-check"
