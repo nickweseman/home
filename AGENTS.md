@@ -4,16 +4,16 @@ Home repair and maintenance tracker dashboard + MCP endpoint, hosted on Cloudfla
 
 ## Status (as of 2026-12-30)
 
-- **Phase 0 (Scaffold):** Complete. Repo initialized on `master`, `SPEC.md` placed verbatim, TypeScript + Vite React SPA + Cloudflare Pages Functions + D1 binding config + Vitest harness working.
-- **Phase 1 (Data layer, seed, status, API):** Not started.
+- **Phase 0 (Scaffold):** Complete (`5a6468a`).
+- **Phase 1 (Data layer, seed, status, API):** Complete. D1 migrations (`0001_initial.sql`, `0002_seed.sql`), pure status computation (`shared/status.ts`), strict request validation rejecting unknown fields (`shared/validation.ts`), shared repository (`functions/_lib/repo.ts`), and all `/api/*` Pages Functions implemented and verified against in-memory SQLite + local D1.
 - **Phase 2 (Dashboard):** Not started.
 - **Phase 3 (MCP + dual auth):** Not started.
 - **Phase 4 (Deploy + Access + verification):** Not started.
-- **Tests:** 1 passing (`tests/scaffold.test.ts`).
+- **Tests:** 13 passing across `tests/scaffold.test.ts`, `tests/status.test.ts`, `tests/api.test.ts`.
 
 ## Where work picks up next
 
-Start **Phase 1** per `SPEC.md`: create D1 migrations (`migrations/0001_initial.sql`), idempotent seed script/migration, pure status computation module (America/Chicago calendar dates, month-end clamping, MAX(history, baseline)), validation helpers (rejecting unknown fields with 400), and all `/api/*` Pages Functions + comprehensive unit/API tests.
+Start **Phase 2** per `SPEC.md`: build the mobile-first React SPA dashboard (`/`, `/assets/:id`, `/history`, `/export`) wired to `/api/*`, verify all A2.1–A2.6 criteria including 390px mobile screenshots and grep proof of zero 3D code.
 
 ## Layout
 
@@ -73,4 +73,5 @@ Start **Phase 1** per `SPEC.md`: create D1 migrations (`migrations/0001_initial.
 
 ## History
 
-- 2026-12-30: Phase 0 scaffold created.
+- 2026-12-30: Phase 0 scaffold created (`5a6468a`).
+- 2026-12-30: Phase 1 data layer, migrations, idempotent seed, status logic, and `/api/*` Pages Functions completed (13 tests passing; local D1 migrations applied).
