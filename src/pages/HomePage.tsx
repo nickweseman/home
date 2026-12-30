@@ -1,6 +1,21 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  Eye,
+  HelpCircle,
+  Inbox,
+  Plus,
+  Search,
+  X,
+} from "lucide-react";
 import { createAssetApi, fetchAssets, fetchSummary } from "../api";
-import { StatusBadge, formatDaysRemaining } from "../components/StatusBadge";
+import { EmptyState, ErrorBanner, HomeSkeleton } from "../components/Feedback";
+import { CategoryTile } from "../components/Icons";
+import { StatusBadge, formatDaysRemaining, formatRelativeDueDate } from "../components/StatusBadge";
+import { useToast } from "../components/Toast";
 import { slugify } from "../../shared/validation";
 import type { AssetCategory, AssetListItem, SummaryResponse } from "../../shared/types";
 
@@ -25,9 +40,11 @@ const CATEGORY_FILTERS: Array<{ value: string; label: string }> = [
 ];
 
 export function HomePage({ navigate }: HomePageProps) {
+  const toast = useToast();
   const [summary, setSummary] = useState<SummaryResponse | null>(null);
   const [assets, setAssets] = useState<AssetListItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [initialLoad, setInitialLoad] = useState(true);
+  const [loadingList, setLoadingList] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const [statusFilter, setStatusFilter] = useState("");
@@ -45,8 +62,8 @@ export function HomePage({ navigate }: HomePageProps) {
   const [addError, setAddError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  async function loadData() {
-    setLoading(true);
+  const loadData = useCallback(async () => {
+    setLoadingList(true);
     setError(null);
     try {
       const [sum, list] = await Promise.all([
@@ -63,13 +80,14 @@ export function HomePage({ navigate }: HomePageProps) {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load dashboard");
     } finally {
-      setLoading(false);
+      setLoadingList(false);
+      setInitialLoad(false);
     }
-  }
+  }, [statusFilter, categoryFilter, search, includeArchived]);
 
   useEffect(() => {
     void loadData();
-  }, [statusFilter, categoryFilter, search, includeArchived]);
+  }, [loadData]);
 
   async function handleCreateAsset(e: FormEvent) {
     e.preventDefault();
@@ -91,71 +109,162 @@ export function HomePage({ navigate }: HomePageProps) {
       setIdTouched(false);
       setNewRoom("");
       setNewNotes("");
+      toast.success(`Added "${created.name}"`);
       navigate(`/assets/${created.id}`);
     } catch (err) {
-      setAddError(err instanceof Error ? err.message : "Failed to create asset");
+      const msg = err instanceof Error ? err.message : "Failed to create asset";
+      setAddError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
   }
 
+  const hasActiveFilters = Boolean(statusFilter || categoryFilter || search.trim() || includeArchived);
+
+  function clearFilters() {
+    setStatusFilter("");
+    setCategoryFilter("");
+    setSearch("");
+    setIncludeArchived(false);
+  }
+
+  if (initialLoad && loadingList) {
+    return <HomeSkeleton />;
+  }
+
   const attentionRules = summary ? [...summary.overdue_rules, ...summary.due_soon_rules] : [];
+  const overdueRuleCount = summary?.overdue_rules.length ?? 0;
+  const nextDueSoonDays = summary?.due_soon_rules[0]?.days_remaining ?? null;
+  const totalAssets = summary?.counts.total_assets ?? assets.length;
 
   return (
     <div className="stack-lg">
-      {error && <div className="alert alert-error">{error}</div>}
+      <div className="page-header">
+        <div>
+          <h1>Home Maintenance</h1>
+          <p className="page-subtitle">Systems, major appliances, and smart devices</p>
+        </div>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => {
+            setShowAddForm((v) => !v);
+            setAddError(null);
+          }}
+        >
+          {showAddForm ? (
+            <>
+              <X size={16} aria-hidden="true" />
+              Close form
+            </>
+          ) : (
+            <>
+              <Plus size={16} aria-hidden="true" />
+              Add asset
+            </>
+          )}
+        </button>
+      </div>
 
-      {/* Summary strip */}
+      {error && <ErrorBanner message={error} onRetry={() => void loadData()} />}
+
+      {/* KPI Summary Strip */}
       <section aria-label="Maintenance summary">
-        <div className="summary-grid">
+        <div className="kpi-grid">
           <button
             type="button"
-            className={`summary-card summary-overdue ${statusFilter === "overdue" ? "active" : ""}`}
+            className={`kpi-card kpi-overdue ${statusFilter === "overdue" ? "active" : ""}`}
             onClick={() => setStatusFilter(statusFilter === "overdue" ? "" : "overdue")}
+            aria-pressed={statusFilter === "overdue"}
           >
-            <span className="summary-value">{summary?.counts.overdue ?? "–"}</span>
-            <span className="summary-label">Overdue</span>
+            <div className="kpi-top">
+              <span className="kpi-label">Overdue</span>
+              <span className="kpi-icon kpi-icon-overdue" aria-hidden="true">
+                <AlertCircle size={17} />
+              </span>
+            </div>
+            <span className="kpi-value">{summary?.counts.overdue ?? "–"}</span>
+            <span className="kpi-context">
+              {overdueRuleCount > 0
+                ? `${overdueRuleCount} rule${overdueRuleCount === 1 ? "" : "s"} overdue`
+                : "No overdue rules"}
+            </span>
           </button>
+
           <button
             type="button"
-            className={`summary-card summary-due_soon ${statusFilter === "due_soon" ? "active" : ""}`}
+            className={`kpi-card kpi-due_soon ${statusFilter === "due_soon" ? "active" : ""}`}
             onClick={() => setStatusFilter(statusFilter === "due_soon" ? "" : "due_soon")}
+            aria-pressed={statusFilter === "due_soon"}
           >
-            <span className="summary-value">{summary?.counts.due_soon ?? "–"}</span>
-            <span className="summary-label">Due soon</span>
+            <div className="kpi-top">
+              <span className="kpi-label">Due soon</span>
+              <span className="kpi-icon kpi-icon-due_soon" aria-hidden="true">
+                <Clock size={17} />
+              </span>
+            </div>
+            <span className="kpi-value">{summary?.counts.due_soon ?? "–"}</span>
+            <span className="kpi-context">
+              {nextDueSoonDays !== null
+                ? `Next due ${formatDaysRemaining(nextDueSoonDays)}`
+                : "None in next 30 days"}
+            </span>
           </button>
+
           <button
             type="button"
-            className={`summary-card summary-unknown ${statusFilter === "unknown" ? "active" : ""}`}
+            className={`kpi-card kpi-unknown ${statusFilter === "unknown" ? "active" : ""}`}
             onClick={() => setStatusFilter(statusFilter === "unknown" ? "" : "unknown")}
+            aria-pressed={statusFilter === "unknown"}
           >
-            <span className="summary-value">{summary?.counts.unknown ?? "–"}</span>
-            <span className="summary-label">Unknown</span>
+            <div className="kpi-top">
+              <span className="kpi-label">Unknown</span>
+              <span className="kpi-icon kpi-icon-unknown" aria-hidden="true">
+                <HelpCircle size={17} />
+              </span>
+            </div>
+            <span className="kpi-value">{summary?.counts.unknown ?? "–"}</span>
+            <span className="kpi-context">Needs baseline date</span>
           </button>
-          <div className="summary-card summary-watch">
-            <span className="summary-value">{summary?.open_watch_count ?? "–"}</span>
-            <span className="summary-label">Watch items</span>
+
+          <div className="kpi-card">
+            <div className="kpi-top">
+              <span className="kpi-label">Watch items</span>
+              <span className="kpi-icon kpi-icon-watch" aria-hidden="true">
+                <Eye size={17} />
+              </span>
+            </div>
+            <span className="kpi-value">{summary?.open_watch_count ?? "–"}</span>
+            <span className="kpi-context">Open &amp; monitoring</span>
           </div>
         </div>
       </section>
 
-      {/* Needs attention */}
-      <section className="card">
+      {/* Needs Attention */}
+      <section className="card stack-sm" aria-label="Needs attention">
         <div className="section-header">
-          <h2>Needs attention</h2>
-          <span className="muted-sm">{attentionRules.length} rule{attentionRules.length === 1 ? "" : "s"}</span>
+          <div className="section-title-group">
+            <h2>Needs attention</h2>
+            <span className="count-pill">
+              {attentionRules.length} rule{attentionRules.length === 1 ? "" : "s"}
+            </span>
+          </div>
         </div>
+
         {attentionRules.length === 0 ? (
-          <p className="empty-state">
-            Nothing overdue or due in the next 30 days. Open an asset below to set a baseline date or log service.
-          </p>
+          <EmptyState
+            icon={<CheckCircle2 size={22} />}
+            title="All caught up"
+            description="Nothing is overdue or due in the next 30 days. Open any asset below to set a baseline date or log service."
+          />
         ) : (
           <ul className="list-reset divide-y">
             {attentionRules.map((item) => (
               <li key={item.rule_id}>
                 <a
                   href={`/assets/${item.asset_id}`}
-                  className="row-link"
+                  className={`attention-row rail-${item.status}`}
                   onClick={(e) => {
                     e.preventDefault();
                     navigate(`/assets/${item.asset_id}`);
@@ -163,13 +272,18 @@ export function HomePage({ navigate }: HomePageProps) {
                 >
                   <div className="row-main">
                     <div className="row-title">
-                      {item.asset_name} — {item.rule_title}
+                      <span>{item.asset_name}</span>
+                      <span className="muted-sm">— {item.rule_title}</span>
                     </div>
-                    <div className="row-sub">
-                      Due {item.next_due} ({formatDaysRemaining(item.days_remaining)})
+                    <div className="row-sub tabular">
+                      <strong>{formatDaysRemaining(item.days_remaining)}</strong>
+                      {item.next_due ? ` · Due ${item.next_due}` : ""}
                     </div>
                   </div>
-                  <StatusBadge status={item.status} />
+                  <div className="row-right">
+                    <StatusBadge status={item.status} />
+                    <ChevronRight size={17} className="row-chevron" aria-hidden="true" />
+                  </div>
                 </a>
               </li>
             ))}
@@ -178,23 +292,23 @@ export function HomePage({ navigate }: HomePageProps) {
       </section>
 
       {/* Assets */}
-      <section className="card">
+      <section className="card stack-md" aria-label="Assets list">
         <div className="section-header">
-          <h2>Assets ({assets.length})</h2>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              setShowAddForm((v) => !v);
-              setAddError(null);
-            }}
-          >
-            {showAddForm ? "Cancel" : "+ Add asset"}
-          </button>
+          <div className="section-title-group">
+            <h2>Assets</h2>
+            <span className="count-pill">
+              {hasActiveFilters ? `${assets.length} of ${totalAssets}` : `${assets.length}`}
+            </span>
+          </div>
+          {hasActiveFilters && (
+            <button type="button" className="btn btn-sm btn-ghost" onClick={clearFilters}>
+              Clear filters
+            </button>
+          )}
         </div>
 
         {showAddForm && (
-          <form className="sub-panel stack-sm" onSubmit={handleCreateAsset}>
+          <form className="sub-panel stack-md" onSubmit={handleCreateAsset}>
             <h3>Add new asset</h3>
             {addError && <div className="alert alert-error">{addError}</div>}
             <div className="form-grid">
@@ -213,7 +327,7 @@ export function HomePage({ navigate }: HomePageProps) {
                 />
               </label>
               <label className="field">
-                <span>Slug ID (immutable after save)</span>
+                <span>Slug ID</span>
                 <input
                   type="text"
                   value={newId}
@@ -223,6 +337,7 @@ export function HomePage({ navigate }: HomePageProps) {
                   }}
                   placeholder="auto-generated-from-name"
                 />
+                <span className="field-help">Immutable after save; used as the 3D object name.</span>
               </label>
               <label className="field">
                 <span>Category *</span>
@@ -259,33 +374,50 @@ export function HomePage({ navigate }: HomePageProps) {
         )}
 
         {/* Filters */}
-        <div className="filters-block stack-sm">
-          <input
-            type="search"
-            className="search-input"
-            placeholder="Search assets by name, room, brand, model..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            aria-label="Search assets"
-          />
+        <div className="filters-block">
+          <div className="search-wrap">
+            <Search size={17} className="search-icon" aria-hidden="true" />
+            <input
+              type="search"
+              className="search-input"
+              placeholder="Search assets by name, room, brand, model..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              aria-label="Search assets"
+            />
+            {search && (
+              <button
+                type="button"
+                className="search-clear"
+                onClick={() => setSearch("")}
+                aria-label="Clear search"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
           <div className="chip-row" role="group" aria-label="Filter by status">
             {STATUS_FILTERS.map((f) => (
               <button
                 key={f.value || "all"}
                 type="button"
                 className={`chip ${statusFilter === f.value ? "chip-active" : ""}`}
+                aria-pressed={statusFilter === f.value}
                 onClick={() => setStatusFilter(f.value)}
               >
                 {f.label}
               </button>
             ))}
           </div>
+
           <div className="chip-row" role="group" aria-label="Filter by category">
             {CATEGORY_FILTERS.map((f) => (
               <button
                 key={f.value || "all-cat"}
                 type="button"
                 className={`chip ${categoryFilter === f.value ? "chip-active" : ""}`}
+                aria-pressed={categoryFilter === f.value}
                 onClick={() => setCategoryFilter(f.value)}
               >
                 {f.label}
@@ -302,48 +434,88 @@ export function HomePage({ navigate }: HomePageProps) {
           </div>
         </div>
 
-        {loading ? (
-          <p className="empty-state">Loading assets...</p>
+        {loadingList ? (
+          <div className="stack-xs" aria-busy="true" aria-label="Updating asset list">
+            <span className="skeleton skeleton-row" />
+            <span className="skeleton skeleton-row" />
+            <span className="skeleton skeleton-row" />
+          </div>
         ) : assets.length === 0 ? (
-          <p className="empty-state">
-            No assets match these filters. Clear the filters or tap "+ Add asset" to add one.
-          </p>
+          <EmptyState
+            icon={<Inbox size={22} />}
+            title="No matching assets"
+            description={
+              hasActiveFilters
+                ? "Try adjusting your search or filter chips to see more assets."
+                : "Start tracking your home by adding your first system, appliance, or smart device."
+            }
+            action={
+              hasActiveFilters ? (
+                <button type="button" className="btn btn-primary" onClick={clearFilters}>
+                  Clear filters
+                </button>
+              ) : (
+                <button type="button" className="btn btn-primary" onClick={() => setShowAddForm(true)}>
+                  <Plus size={16} aria-hidden="true" />
+                  Add asset
+                </button>
+              )
+            }
+          />
         ) : (
           <ul className="list-reset divide-y">
-            {assets.map((asset) => (
-              <li key={asset.id}>
-                <a
-                  href={`/assets/${asset.id}`}
-                  className="row-link"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate(`/assets/${asset.id}`);
-                  }}
-                >
-                  <div className="row-main">
-                    <div className="row-title">
-                      {asset.name}
-                      {asset.archived && <span className="tag">Archived</span>}
+            {assets.map((asset) => {
+              const relDue = asset.next_due ? formatRelativeDueDate(asset.next_due) : "";
+              return (
+                <li key={asset.id}>
+                  <a
+                    href={`/assets/${asset.id}`}
+                    className="asset-row"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigate(`/assets/${asset.id}`);
+                    }}
+                  >
+                    <div className="asset-row-left">
+                      <CategoryTile category={asset.category} />
+                      <div className="row-main">
+                        <div className="row-title">
+                          <span>{asset.name}</span>
+                          {asset.archived && <span className="tag tag-warn">Archived</span>}
+                        </div>
+                        <div className="row-sub">
+                          <span className="cap">{asset.category}</span>
+                          {asset.room ? ` · ${asset.room}` : ""}
+                          {!asset.archived && asset.show_status_badge && (
+                            <span className="tabular">
+                              {" · "}
+                              {asset.next_due ? `${relDue} (${asset.next_due})` : "Next due unknown"}
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                    <div className="row-sub">
-                      <span className="cap">{asset.category}</span>
-                      {asset.room ? ` · ${asset.room}` : ""}
-                      {!asset.archived && asset.show_status_badge && (
-                        <> · Next due: {asset.next_due ?? "unknown"}</>
+
+                    <div className="row-right">
+                      {!asset.archived && asset.next_due && (
+                        <div className="row-due">
+                          <span className="row-due-rel">{relDue}</span>
+                          <span className="row-due-abs">{asset.next_due}</span>
+                        </div>
                       )}
+                      {asset.open_watch_count > 0 && (
+                        <span className="watch-pill" title="Open watch items">
+                          <Eye size={13} aria-hidden="true" />
+                          {asset.open_watch_count}
+                        </span>
+                      )}
+                      {asset.show_status_badge && <StatusBadge status={asset.status} />}
+                      <ChevronRight size={17} className="row-chevron" aria-hidden="true" />
                     </div>
-                  </div>
-                  <div className="row-right">
-                    {asset.open_watch_count > 0 && (
-                      <span className="watch-pill" title="Open watch items">
-                        {asset.open_watch_count} watch
-                      </span>
-                    )}
-                    {asset.show_status_badge && <StatusBadge status={asset.status} />}
-                  </div>
-                </a>
-              </li>
-            ))}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

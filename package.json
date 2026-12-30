@@ -19,6 +19,7 @@
     "pages:functions:build": "npx wrangler pages functions build --outdir .wrangler/tmp-functions-check"
   },
   "dependencies": {
+    "lucide-react": "^1.97.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "three": "^0.188.0"

@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ChevronRight, Info, Layers, RotateCcw } from "lucide-react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { fetchAssets } from "../api";
 import { Asset3DPanel } from "../components/Asset3DPanel";
+import { ErrorBanner } from "../components/Feedback";
+import { CategoryTile } from "../components/Icons";
 import { StatusBadge } from "../components/StatusBadge";
 import type { AssetListItem, MaintenanceStatus } from "../../shared/types";
 
@@ -84,19 +87,16 @@ export function House3DPage({ navigate }: House3DPageProps) {
     }
   }, []);
 
-  useEffect(() => {
-    let active = true;
+  const loadAssets = useCallback(() => {
+    setError(null);
     fetchAssets({})
-      .then((list) => {
-        if (active) setAssets(list);
-      })
-      .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : "Failed to load assets");
-      });
-    return () => {
-      active = false;
-    };
+      .then((list) => setAssets(list))
+      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load assets"));
   }, []);
+
+  useEffect(() => {
+    loadAssets();
+  }, [loadAssets]);
 
   // Build & manage Three.js scene
   useEffect(() => {
@@ -114,8 +114,9 @@ export function House3DPage({ navigate }: House3DPageProps) {
     let disposed = false;
     let rafId = 0;
 
+    const isDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xeef2f7);
+    scene.background = new THREE.Color(isDark ? 0x162033 : 0xeae7e0);
 
     const width = container.clientWidth || 360;
     const height = container.clientHeight || 420;
@@ -149,8 +150,7 @@ export function House3DPage({ navigate }: House3DPageProps) {
     controls.target.copy(DEFAULT_TARGET);
     controls.update();
 
-    // Lighting
-    const hemi = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.0);
+    const hemi = new THREE.HemisphereLight(0xffffff, isDark ? 0x334155 : 0xcbd5e1, 1.0);
     hemi.position.set(0, 12, 0);
     scene.add(hemi);
 
@@ -158,7 +158,7 @@ export function House3DPage({ navigate }: House3DPageProps) {
     dir.position.set(8, 14, 10);
     scene.add(dir);
 
-    const fill = new THREE.DirectionalLight(0xdbeafe, 0.45);
+    const fill = new THREE.DirectionalLight(0xfde8d7, 0.4);
     fill.position.set(-10, 6, -8);
     scene.add(fill);
 
@@ -181,7 +181,7 @@ export function House3DPage({ navigate }: House3DPageProps) {
       const box = objectBoxByAssetId.get(assetId);
       if (!box) return;
       const expanded = box.clone().expandByScalar(0.08);
-      selectionHelper = new THREE.Box3Helper(expanded, 0x1d4ed8);
+      selectionHelper = new THREE.Box3Helper(expanded, 0xe07a38);
       scene.add(selectionHelper);
     }
 
@@ -208,7 +208,6 @@ export function House3DPage({ navigate }: House3DPageProps) {
 
     sceneControlRef.current = { focusAsset, resetView, highlightAsset };
 
-    // Pointer click/tap raycast (distinguish click from drag)
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let downX = 0;
@@ -221,7 +220,7 @@ export function House3DPage({ navigate }: House3DPageProps) {
 
     function onPointerUp(e: PointerEvent) {
       const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
-      if (dist > 6) return; // orbit/pan drag, not a tap/click
+      if (dist > 6) return;
 
       const rect = renderer.domElement.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
@@ -245,7 +244,6 @@ export function House3DPage({ navigate }: House3DPageProps) {
           return;
         }
       }
-      // Clicked empty space -> deselect
       selectAsset(null, false);
     }
 
@@ -262,7 +260,6 @@ export function House3DPage({ navigate }: House3DPageProps) {
     });
     resizeObserver.observe(container);
 
-    // Load model: (1) GET /api/model.glb -> (2) fallback /models/house.glb
     async function loadModel() {
       setLoading(true);
       setError(null);
@@ -343,7 +340,6 @@ export function House3DPage({ navigate }: House3DPageProps) {
         setMatchedAssetIds(matched);
         setLoading(false);
 
-        // Record marker colors for verification
         const colorMap: Record<string, string> = {};
         for (const id of matched) {
           const a = assets.find((item) => item.id === id);
@@ -353,7 +349,6 @@ export function House3DPage({ navigate }: House3DPageProps) {
         hostEl.dataset.markerColors = JSON.stringify(colorMap);
         hostEl.dataset.modelSource = source;
 
-        // Focus initial ?asset=<id> if present and in model
         if (selectedRef.current) {
           highlightAsset(selectedRef.current);
           if (objectBoxByAssetId.has(selectedRef.current)) {
@@ -361,7 +356,6 @@ export function House3DPage({ navigate }: House3DPageProps) {
           }
         }
 
-        // Project water-heater center to canvas-relative pixels for raycast verification
         const whBox = objectBoxByAssetId.get("water-heater");
         if (whBox) {
           const whCenter = new THREE.Vector3();
@@ -422,20 +416,27 @@ export function House3DPage({ navigate }: House3DPageProps) {
     return assets.filter((a) => !matchedAssetIds.has(a.id));
   }, [assets, matchedAssetIds, modelSource]);
 
+  const selectedAsset = useMemo(
+    () => (selectedAssetId ? assets.find((a) => a.id === selectedAssetId) ?? null : null),
+    [assets, selectedAssetId]
+  );
+
   return (
-    <div className="viewer-page stack-sm">
-      {modelSource === "placeholder" && (
-        <div className="alert alert-warn" role="status">
-          Placeholder house — not your real floor plan.
+    <div className="viewer-page stack-md">
+      <div className="page-header">
+        <div>
+          <h1>3D House View</h1>
+          <p className="page-subtitle">Tap any asset or status marker to inspect rules, watch items, and history</p>
         </div>
-      )}
+      </div>
 
       {error && (
-        <div className="card stack-sm">
-          <div className="alert alert-error">{error}</div>
+        <div className="stack-sm">
+          <ErrorBanner message={error} onRetry={loadAssets} />
           <div>
-            <button type="button" className="btn btn-primary" onClick={() => navigate("/")}>
-              ← Back to flat dashboard
+            <button type="button" className="btn" onClick={() => navigate("/")}>
+              <ArrowLeft size={16} aria-hidden="true" />
+              Back to flat dashboard
             </button>
           </div>
         </div>
@@ -444,35 +445,63 @@ export function House3DPage({ navigate }: House3DPageProps) {
       {!error && (
         <div className={`viewer-layout ${selectedAssetId ? "has-panel" : ""}`}>
           <div className="viewer-stage-card">
-            <div className="viewer-toolbar">
-              <div className="viewer-legend" aria-label="Status color legend">
-                <span className="legend-item">
-                  <span className="legend-dot dot-overdue" /> Overdue
-                </span>
-                <span className="legend-item">
-                  <span className="legend-dot dot-due_soon" /> Due soon
-                </span>
-                <span className="legend-item">
-                  <span className="legend-dot dot-ok" /> OK
-                </span>
-                <span className="legend-item">
-                  <span className="legend-dot dot-unknown" /> Unknown
-                </span>
-              </div>
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() => sceneControlRef.current?.resetView()}
-              >
-                Reset view
-              </button>
-            </div>
-
             <div className="viewer-canvas-wrap">
+              {/* Integrated glass toolbar overlay */}
+              <div className="viewer-overlay-top">
+                <div className="viewer-glass-bar">
+                  <div className="viewer-legend" aria-label="Status color legend">
+                    <span className="legend-item">
+                      <span className="legend-dot dot-overdue" aria-hidden="true" /> Overdue
+                    </span>
+                    <span className="legend-item">
+                      <span className="legend-dot dot-due_soon" aria-hidden="true" /> Due soon
+                    </span>
+                    <span className="legend-item">
+                      <span className="legend-dot dot-ok" aria-hidden="true" /> OK
+                    </span>
+                    <span className="legend-item">
+                      <span className="legend-dot dot-unknown" aria-hidden="true" /> Unknown
+                    </span>
+                  </div>
+                </div>
+
+                <div className="viewer-glass-bar">
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-ghost"
+                    onClick={() => sceneControlRef.current?.resetView()}
+                  >
+                    <RotateCcw size={14} aria-hidden="true" />
+                    Reset view
+                  </button>
+                </div>
+              </div>
+
               <div ref={containerRef} className="viewer-canvas-host" aria-label="3D house model viewport" />
+
+              {/* Bottom integrated pills: selected object label + placeholder notice */}
+              <div className="viewer-overlay-bottom">
+                {selectedAsset ? (
+                  <div className="viewer-pill" role="status">
+                    <span>Selected: {selectedAsset.name}</span>
+                    {selectedAsset.show_status_badge && <StatusBadge status={selectedAsset.status} />}
+                  </div>
+                ) : (
+                  <span />
+                )}
+
+                {modelSource === "placeholder" && (
+                  <div className="viewer-pill viewer-pill-warn" role="status">
+                    <Info size={14} aria-hidden="true" />
+                    <span>Placeholder house — not your real floor plan</span>
+                  </div>
+                )}
+              </div>
+
               {loading && (
-                <div className="viewer-loading" role="status">
-                  Loading 3D house model...
+                <div className="viewer-loading" role="status" aria-busy="true">
+                  <Layers size={24} aria-hidden="true" />
+                  <span>Loading 3D house model...</span>
                 </div>
               )}
             </div>
@@ -492,25 +521,34 @@ export function House3DPage({ navigate }: House3DPageProps) {
       {notInModelAssets.length > 0 && (
         <section className="card stack-sm" aria-label="Assets not in 3D model">
           <div className="section-header">
-            <h2>Not in model ({notInModelAssets.length})</h2>
-            <span className="muted-sm">Tap an asset to view details</span>
+            <div className="section-title-group">
+              <h2>Not in model</h2>
+              <span className="count-pill">{notInModelAssets.length}</span>
+            </div>
+            <span className="muted-sm">Tap an asset to open its panel</span>
           </div>
           <ul className="list-reset divide-y">
             {notInModelAssets.map((a) => (
               <li key={a.id}>
                 <button
                   type="button"
-                  className="row-link row-button"
+                  className="asset-row row-button"
                   onClick={() => selectAsset(a.id, false)}
                 >
-                  <div className="row-main">
-                    <div className="row-title">{a.name}</div>
-                    <div className="row-sub">
-                      <span className="cap">{a.category}</span>
-                      {a.room ? ` · ${a.room}` : ""}
+                  <div className="asset-row-left">
+                    <CategoryTile category={a.category} size="sm" />
+                    <div className="row-main">
+                      <div className="row-title">{a.name}</div>
+                      <div className="row-sub">
+                        <span className="cap">{a.category}</span>
+                        {a.room ? ` · ${a.room}` : ""}
+                      </div>
                     </div>
                   </div>
-                  {a.show_status_badge && <StatusBadge status={a.status} />}
+                  <div className="row-right">
+                    {a.show_status_badge && <StatusBadge status={a.status} />}
+                    <ChevronRight size={16} className="row-chevron" aria-hidden="true" />
+                  </div>
                 </button>
               </li>
             ))}

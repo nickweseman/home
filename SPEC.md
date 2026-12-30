@@ -570,6 +570,48 @@ Acceptance (evidence: URLs + status codes, checked live):
   procedures, backup/restore notes, known limitations, phase status all
   complete, Gemini wording per A3.6.
 
+### Phase 6 — Professional Polish Pass (Amendment approved by Nick, 2026-12-30)
+Visual/UX polish pass ONLY — zero API, schema, MCP, auth, or data changes.
+All settled Decisions stand unchanged (Nick-only Access, no uploads, no
+alerts/Todoist/cron, warranty lives here, unknown stays unknown, real 3D
+model never committed).
+- Design system: deep slate/navy chrome with warm copper accent on warm
+  off-white background (light) + `prefers-color-scheme: dark` content tokens;
+  all colors defined exclusively in `:root` token blocks; refined system
+  typography with `tabular-nums`; inline SVG icons (`lucide-react`) + custom
+  house brand mark.
+- Chrome & PWA: desktop left sidebar nav (wider 1200px content), mobile slim
+  top bar + bottom tab bar with safe-area padding; SVG/PNG favicons,
+  `apple-touch-icon`, `manifest.webmanifest` (standalone), `theme-color`.
+- Screens & feedback: richer KPI cards, prioritized Needs Attention rail,
+  category icon tiles, relative + absolute due dates, interval progress bars
+  on rules (empty track + baseline CTA for unknown, never a fake percentage),
+  date-rail timelines for watch/history, CSS cost-by-year bar chart + desktop
+  table / mobile cards on History, integrated glass toolbar overlay on `/3d`,
+  `ConfirmModal` replacing all `window.confirm`, toast notifications,
+  skeleton loaders, designed empty states, error banner with retry, WCAG AA
+  contrast (>= 4.5:1) in both schemes, `prefers-reduced-motion` support.
+Acceptance:
+- A6.1 Before/after screenshots: Home, Asset Detail (water-heater), History,
+  Export, 3D — desktop (1280px) and mobile (390px).
+- A6.2 Zero hard-coded hex colors in CSS outside token blocks; light and dark
+  schemes screenshot-verified.
+- A6.3 Mobile: bottom tab bar with safe-area padding, no horizontal scroll at
+  390px, tap targets >= 44px on nav/primary actions.
+- A6.4 Favicon/manifest/theme-color present, served, and manifest valid.
+- A6.5 Interactions verified in browser: toast on log-service & watch-resolve,
+  confirm modal on archive/delete, skeleton on slow load, empty state on
+  zero-result filter, error banner with retry on forced API failure.
+- A6.6 Rule progress bars verified across overdue (full red), due_soon
+  (partial amber), ok (partial green), and unknown (empty track + baseline
+  CTA) with test baselines cleaned up afterward.
+- A6.7 WCAG AA contrast ratios (>= 4.5:1) reported for body text, muted text,
+  and all four status pills in light and dark schemes.
+- A6.8 Regression: Vitest + typecheck + build pass; production unauthenticated
+  `/`, `/3d`, `/api/model.glb` → 302 to Access PIN; `/mcp` no-auth → 401 JSON;
+  bundle size before/after reported (3D chunk stays lazy); no API/schema/MCP/
+  auth files changed; no alert/Todoist/cron/upload code added.
+
 ## Out of scope v1 (cut 2026-12-30 — do not re-add without Nick)
 
 - Real house 3D model content (`.blend`/`.glb` — never committed to repo; lives in R2 behind Access when created later), model upload UI, manual coordinates.

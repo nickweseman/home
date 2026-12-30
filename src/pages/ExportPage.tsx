@@ -1,33 +1,55 @@
+import { Download, FileJson, FileSpreadsheet } from "lucide-react";
+
 export function ExportPage() {
   return (
     <div className="stack-lg">
-      <section className="card stack-md">
-        <h1>Export &amp; Backup</h1>
-        <p className="muted">
-          Download a complete copy of your home maintenance data at any time. Exports include only your home records
-          (never OAuth tokens or secrets).
-        </p>
+      <div className="page-header">
+        <div>
+          <h1>Export &amp; Backup</h1>
+          <p className="page-subtitle">
+            Download a complete copy of your home maintenance records at any time. Never includes OAuth tokens or secrets.
+          </p>
+        </div>
+      </div>
 
+      <section className="card">
         <div className="export-grid">
-          <div className="sub-panel stack-sm">
-            <h2>Full JSON Backup</h2>
-            <p className="muted-sm">
-              All assets, maintenance rules, service history, and watch items with full fidelity and schema version.
-            </p>
+          <div className="export-card">
+            <div className="stack-sm">
+              <span className="icon-tile tile-system" aria-hidden="true">
+                <FileJson size={20} />
+              </span>
+              <div className="stack-xs">
+                <h2>Full JSON Backup</h2>
+                <p className="muted-sm">
+                  All assets, maintenance rules, service history, and watch items with full fidelity and schema version
+                  for disaster recovery.
+                </p>
+              </div>
+            </div>
             <div>
               <a className="btn btn-primary" href="/api/export.json" download>
+                <Download size={16} aria-hidden="true" />
                 Download JSON backup
               </a>
             </div>
           </div>
 
-          <div className="sub-panel stack-sm">
-            <h2>Service History CSV</h2>
-            <p className="muted-sm">
-              Spreadsheet-friendly CSV of all service history joined with asset names and USD costs.
-            </p>
+          <div className="export-card">
+            <div className="stack-sm">
+              <span className="icon-tile tile-appliance" aria-hidden="true">
+                <FileSpreadsheet size={20} />
+              </span>
+              <div className="stack-xs">
+                <h2>Service History CSV</h2>
+                <p className="muted-sm">
+                  Spreadsheet-friendly CSV of every service entry joined with asset names, providers, and USD costs.
+                </p>
+              </div>
+            </div>
             <div>
               <a className="btn btn-primary" href="/api/export.csv" download>
+                <Download size={16} aria-hidden="true" />
                 Download CSV history
               </a>
             </div>
