@@ -26,7 +26,7 @@ export function ExportPage({ navigate }: ExportPageProps) {
               <div className="stack-xs">
                 <h2>Full JSON Backup</h2>
                 <p className="muted-sm">
-                  All assets, maintenance rules, service history, and watch items with full fidelity and schema version
+                  All assets, maintenance rules, service history, watch items, and your saved 3D layout with full fidelity and schema version
                   for disaster recovery.
                 </p>
               </div>

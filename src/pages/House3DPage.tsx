@@ -5,7 +5,7 @@ import {
   Siren, SkipForward, Sun, X,
 } from "lucide-react";
 import * as THREE from "three";
-import { fetchAssets, fetchHistory, patchAssetApi } from "../api";
+import { ApiClientError, deleteHouseLayout, fetchAssets, fetchHistory, fetchHouseLayout, patchAssetApi, putHouseLayout } from "../api";
 import { Asset3DPanel } from "../components/Asset3DPanel";
 import { ConfirmModal } from "../components/ConfirmModal";
 import { ErrorBanner } from "../components/Feedback";
@@ -13,14 +13,14 @@ import { StatusBadge, formatRelativeDueDate } from "../components/StatusBadge";
 import { useToast } from "../components/Toast";
 import { todayChicago } from "../../shared/status";
 import type { AssetListItem, HistoryListItem } from "../../shared/types";
-import { defaultHouseConfig } from "../house3d/config";
+import { defaultHouseConfig, parseHouseConfig } from "../house3d/config";
 import type { HouseConfig, InstancePlacement, Side } from "../house3d/config";
 import { HouseScene } from "../house3d/engine/HouseScene";
 import type { AssetLook, BlindsMode, SceneCallbacks, ViewMode } from "../house3d/engine/HouseScene";
 import type { SceneLabel } from "../house3d/engine/labels";
 import { getSpace, matchRoom, nudgeRoomWall, spaceAt } from "../house3d/layout";
 import { placementFromDrop, resolvePlacements, specFor } from "../house3d/placement";
-import { clearLayout, loadLayout, saveLayout } from "../house3d/storage";
+import { clearDeviceLayout, loadDeviceLayout } from "../house3d/storage";
 import { EditPanel } from "../house3d/ui/EditPanel";
 import { Joystick } from "../house3d/ui/Joystick";
 import {
@@ -69,15 +69,20 @@ export function House3DPage({ navigate }: { navigate: (to: string) => void }) {
   const [fatal, setFatal] = useState<string | null>(null);
 
   /* Layout */
-  const [initial] = useState(loadLayout);
-  const [cfg, setCfg] = useState<HouseConfig>(initial.config);
-  const [notice, setNotice] = useState(initial.notice);
-  const [onDevice, setOnDevice] = useState(initial.source === "device");
+  const [cfg, setCfg] = useState<HouseConfig>(() => structuredClone(defaultHouseConfig()));
+  const [notice, setNotice] = useState<string | null>(null);
+  // null while loading. "error" blocks saving, because what is stored is not known.
+  const [layoutState, setLayoutState] = useState<"ok" | "error" | "stale" | null>(null);
+  const [revision, setRevision] = useState<string | null>(null);
+  const [deviceLayout, setDeviceLayout] = useState(loadDeviceLayout);
+  const [savingLayout, setSavingLayout] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [undo, setUndo] = useState<Array<{ cfg: HouseConfig; rooms: Record<string, string> }>>([]);
   const [pending, setPending] = useState<Record<string, string>>({});
   const [confirm, setConfirm] = useState<"rooms" | "reset" | null>(null);
   const [savingRooms, setSavingRooms] = useState(false);
+  const cfgRef = useRef(cfg);
+  const deviceOpened = useRef(false);
   const [editRoom, setEditRoom] = useState("");
 
   /* Tracker data */
@@ -121,6 +126,25 @@ export function House3DPage({ navigate }: { navigate: (to: string) => void }) {
     try { setAssets(await fetchAssets({})); } catch { /* keep showing what is already loaded */ }
   }, []);
   useEffect(() => { void loadAssets(); }, [loadAssets]);
+  /** Replaces what is on screen with the saved layout, dropping unsaved edits. */
+  const loadLayout = useCallback(async () => {
+    try {
+      const saved = await fetchHouseLayout();
+      const parsed = saved && parseHouseConfig(saved.config), device = loadDeviceLayout();
+      // A layout from before syncing existed is shown, unsaved, until the owner saves it.
+      const unsynced = saved ? null : device;
+      setCfg(parsed?.ok ? parsed.config : unsynced ?? structuredClone(defaultHouseConfig()));
+      setRevision(saved?.revision ?? null);
+      setPending({}); setUndo([]); setEditRoom("");
+      setDirty(unsynced !== null);
+      setNotice(parsed && !parsed.ok ? "Your saved layout does not fit this version, so the built-in one is showing. Saving would replace it."
+        : unsynced ? "This layout is saved only on this device. Save it in Edit to sync it." : null);
+      setLayoutState("ok");
+    } catch {
+      setLayoutState("error");
+    }
+  }, []);
+  useEffect(() => { void loadLayout(); }, [loadLayout]);
   useEffect(() => {
     // A hand-made model in the private bucket is optional; 404 is the normal answer.
     const ac = new AbortController();
@@ -146,12 +170,13 @@ export function House3DPage({ navigate }: { navigate: (to: string) => void }) {
   const byId = useMemo(() => new Map(shown.map((a) => [a.id, a])), [shown]);
   const selectedAsset = selected ? byId.get(selected) ?? null : null;
 
-  /* Scene lifetime */
+  /* Scene lifetime. Waits for the layout, so the built-in house does not flash first. */
+  const layoutKnown = layoutState !== null;
   useEffect(() => {
-    if (!hostRef.current) return;
+    if (!hostRef.current || !layoutKnown) return;
     let scene: HouseScene;
     try {
-      scene = new HouseScene(hostRef.current, initial.config, {
+      scene = new HouseScene(hostRef.current, cfg, {
         onSelect: (id) => callbacks.current?.onSelect(id),
         onDrop: (...a) => callbacks.current?.onDrop(...a),
         onWalkSpace: (n) => callbacks.current?.onWalkSpace(n),
@@ -163,7 +188,7 @@ export function House3DPage({ navigate }: { navigate: (to: string) => void }) {
     sceneRef.current = scene;
     setReady(true);
     return () => { scene.dispose(); sceneRef.current = null; setReady(false); };
-  }, [initial]);
+  }, [layoutKnown]); // eslint-disable-line
 
   const first = useRef(true);
   useEffect(() => {
@@ -387,16 +412,40 @@ export function House3DPage({ navigate }: { navigate: (to: string) => void }) {
     setSavingRooms(false);
     setConfirm(null);
   };
-  const resetAll = () => {
-    clearLayout();
-    setCfg(structuredClone(defaultHouseConfig()));
-    setPending({}); setUndo([]); setDirty(false); setOnDevice(false); setNotice(null); setConfirm(null); setEditRoom("");
+  const layoutFailed = (e: unknown) => {
+    if (e instanceof ApiClientError && e.status === 409) setLayoutState("stale");
+    else toast.error(`Layout not saved: ${e instanceof Error ? e.message : "request failed"}`);
+  };
+  const saveLayout = async () => {
+    setSavingLayout(true);
+    const sent = cfg, fromDevice = deviceOpened.current || revision === null;
+    try {
+      setRevision((await putHouseLayout(sent, revision)).revision);
+      setDirty(cfgRef.current !== sent);
+      setNotice(null);
+      // The browser copy is removed only once its content is safely stored.
+      if (fromDevice) { deviceOpened.current = false; clearDeviceLayout(); setDeviceLayout(null); }
+      toast.success("Layout saved for all your devices");
+    } catch (e) { layoutFailed(e); }
+    setSavingLayout(false);
+  };
+  const resetAll = async () => {
+    setSavingLayout(true);
+    try {
+      if (revision) await deleteHouseLayout(revision);
+      clearDeviceLayout(); setDeviceLayout(null);
+      setCfg(structuredClone(defaultHouseConfig()));
+      setRevision(null); setPending({}); setUndo([]); setDirty(false); setNotice(null); setEditRoom("");
+    } catch (e) { layoutFailed(e); }
+    setSavingLayout(false);
+    setConfirm(null);
   };
   const copyConfig = async () => {
     try { await navigator.clipboard.writeText(`${JSON.stringify(cfg, null, 2)}\n`); toast.success("House config copied"); }
     catch { toast.error("The browser blocked copying. Allow clipboard access and try again."); }
   };
 
+  cfgRef.current = cfg;
   callbacks.current = { onSelect: select, onDrop: (id, x, z, level) => { select(id); moveTo(id, x, z, level); }, onWalkSpace: setWalkSpace };
 
   const openPanel = (id: Panel) => {
@@ -478,11 +527,13 @@ export function House3DPage({ navigate }: { navigate: (to: string) => void }) {
           {view === "walk" && <div className="h3d-bar h3d-legend"><span><strong>{walkSpace}</strong></span><span className="h3d-keys">WASD to move, drag to look, Shift to run</span></div>}
         </div>
 
-        {(dataError || notice || (!cfg.verified && assets)) && (
+        {(dataError || notice || layoutState === "error" || layoutState === "stale" || (!cfg.verified && assets)) && (
           <div className="h3d-notices">
             {dataError && <div className="h3d-unavailable" role="alert"><strong>Tracker data unavailable</strong><span>The house is shown without assets. {dataError}</span><button type="button" className="btn btn-sm" onClick={() => void loadAssets()}>Retry</button></div>}
+            {layoutState === "error" && <div className="h3d-unavailable" role="alert"><strong>Saved layout unavailable</strong><span>The built-in house is showing, and layout saving is off.</span><button type="button" className="btn btn-sm" onClick={() => void loadLayout()}>Retry</button></div>}
+            {layoutState === "stale" && <div className="h3d-unavailable" role="alert"><strong>Layout changed on another device</strong><span>Nothing was saved. Loading it drops your unsaved edits here; copy the config first to keep them.</span><button type="button" className="btn btn-sm" onClick={() => void loadLayout()}>Load it</button></div>}
             {notice && <div className="viewer-pill viewer-pill-warn" role="status"><span>{notice}</span><button type="button" className="h3d-iconbtn" onClick={() => setNotice(null)} aria-label="Dismiss"><X size={13} /></button></div>}
-            {!cfg.verified && !dataError && !notice && !selected && !panel && <div className="viewer-pill" role="status">Invented layout, not your real floor plan</div>}
+            {!cfg.verified && !dataError && !notice && layoutState === "ok" && !selected && !panel && <div className="viewer-pill" role="status">Invented layout, not your real floor plan</div>}
           </div>
         )}
         {assets === null && !dataError && <div className="h3d-notices"><div className="viewer-pill" role="status">Loading tracker data</div></div>}
@@ -561,11 +612,11 @@ export function House3DPage({ navigate }: { navigate: (to: string) => void }) {
                 </div>
               )}
               {panel === "edit" && (assets ? (
-                <EditPanel cfg={cfg} dirty={dirty} onDevice={onDevice} canUndo={undo.length > 0} selected={selectedAsset} placed={resolved} roomId={editRoom} pendingRooms={pendingRooms} savingRooms={savingRooms}
+                <EditPanel cfg={cfg} dirty={dirty} hasSaved={revision !== null || deviceLayout !== null} canSave={layoutState === "ok" && !savingLayout} deviceCopy={revision !== null && deviceLayout !== null} canUndo={undo.length > 0} selected={selectedAsset} placed={resolved} roomId={editRoom} pendingRooms={pendingRooms} savingRooms={savingRooms}
                   onRoom={(id) => { setEditRoom(id); const r = cfg.rooms.find((x) => x.id === id); if (r) setView(view.startsWith("plan-") ? `plan-${r.level}` : `floor-${r.level}`); }}
                   onNudgeWall={nudgeWall} onMoveAsset={(dx, dz) => nudge(dx, dz)} onLift={(lift) => nudge(0, 0, { lift })} onRotate={() => nudge(0, 0, { turn: true })} onSendTo={sendTo} onResetAsset={resetAsset}
                   onUndo={() => { const last = undo[undo.length - 1]; if (last) { setCfg(last.cfg); setPending(last.rooms); setUndo((u) => u.slice(0, -1)); setDirty(true); } }}
-                  onSaveDevice={() => { if (saveLayout(cfg)) { setDirty(false); setOnDevice(true); setNotice(null); toast.success("Layout saved on this device"); } else toast.error("This browser blocked saving. Use Copy config instead."); }}
+                  onSaveLayout={() => void saveLayout()} onOpenDeviceCopy={() => { if (deviceLayout) { commit(deviceLayout); deviceOpened.current = true; } }}
                   onSaveRooms={() => setConfirm("rooms")} onResetAll={() => setConfirm("reset")} onCopy={() => void copyConfig()} onImport={(next) => { commit(next); toast.success("Config applied. Save to keep it."); }} />
               ) : <p className="row-sub">Editing needs tracker data. Retry when it is available.</p>)}
             </div>
@@ -594,8 +645,8 @@ export function House3DPage({ navigate }: { navigate: (to: string) => void }) {
       <ConfirmModal open={confirm === "rooms"} variant="warn" title="Update rooms in the tracker?" busy={savingRooms}
         description={`This changes the room on ${pendingRooms.length} asset${pendingRooms.length === 1 ? "" : "s"}: ${pendingRooms.map((r) => `${r.name} to ${r.to}`).join(", ")}.`}
         confirmLabel="Update rooms" onConfirm={() => void saveRooms()} onCancel={() => setConfirm(null)} />
-      <ConfirmModal open={confirm === "reset"} title="Reset to the built-in layout?" description="This removes the layout saved on this device and any unsaved moves. Tracker data is not touched."
-        confirmLabel="Reset layout" onConfirm={resetAll} onCancel={() => setConfirm(null)} />
+      <ConfirmModal open={confirm === "reset"} title="Reset to the built-in layout?" busy={savingLayout} description="This deletes your saved layout on every device and drops unsaved moves. Copy the config first to keep it. Tracker data is not touched."
+        confirmLabel="Reset layout" onConfirm={() => void resetAll()} onCancel={() => setConfirm(null)} />
     </div>
   );
 }

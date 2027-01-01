@@ -31,18 +31,18 @@ The 3D view only reads the tracker. Names, status, dates, warranty and history a
 
 ### Fix a room or an asset
 
-Three ways, from quickest to most permanent:
+Three ways:
 
 1. **Set the room in the tracker.** Put a room name such as `Garage` in the asset's room field, on its page or through MCP. The 3D object moves there. This works on every device and needs no config change.
 2. **Use Edit in `/3d`.** Drag an asset, nudge or turn it, send it to a room, or move a room's walls one foot at a time. Then choose where to keep it:
-   - **Save on this device** keeps the whole layout in this browser only.
+   - **Save layout** stores the whole layout privately in the tracker's database, behind Access. All your devices use it.
    - **Update tracker rooms** writes only the room names of moved assets to the tracker, after you confirm.
-   - **Copy config** copies the full JSON, ready for option 3 or for **Paste config** on another device.
-3. **Edit [`src/house3d/house.config.json`](src/house3d/house.config.json)** and push. This is the default for every device. Run `npm test` first: it checks the file and names any bad field.
+   - **Copy config** copies the full JSON, to keep a copy or edit by hand. **Paste config** loads it back.
+3. **Edit [`src/house3d/house.config.json`](src/house3d/house.config.json)** and push, to change the generic house shown when no layout is saved. Run `npm test` first: it checks the file and names any bad field.
 
-> This repo is public. A config with real dimensions and real lock, panel and shutoff locations would publish them. Keep a real layout on the device (option 2) and leave the committed file generic.
+> This repo is public. A config with real dimensions and real lock, panel and shutoff locations would publish them. Use **Save layout** for the real house and leave the committed file generic.
 
-If a device has a saved layout, it wins over the committed file on that device. **Reset to built-in** in Edit removes it.
+A saved layout wins over the committed file. **Reset to built-in** in Edit deletes it for every device. If two devices edit at once, the second save is refused and offers to load the newer layout. The JSON backup on the Export page includes the saved layout, so treat that file as private.
 
 ### Where an asset is drawn
 

@@ -146,3 +146,10 @@ export interface ApiErrorBody {
     message: string;
   };
 }
+
+/** The owner's saved 3D layout. `config` is validated by parseHouseConfig on both ends. */
+export interface HouseLayout {
+  config: unknown;
+  revision: string;
+  updated_at: string;
+}

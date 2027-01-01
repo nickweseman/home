@@ -10,7 +10,10 @@ import type { ResolvedAsset } from "../placement";
 export interface EditPanelProps {
   cfg: HouseConfig;
   dirty: boolean;
-  onDevice: boolean;
+  hasSaved: boolean;
+  canSave: boolean;
+  /** An older layout is still in this browser and differs from the synced one. */
+  deviceCopy: boolean;
   canUndo: boolean;
   selected: AssetListItem | null;
   placed: ResolvedAsset | null;
@@ -25,7 +28,8 @@ export interface EditPanelProps {
   onSendTo: (spaceId: string) => void;
   onResetAsset: () => void;
   onUndo: () => void;
-  onSaveDevice: () => void;
+  onSaveLayout: () => void;
+  onOpenDeviceCopy: () => void;
   onSaveRooms: () => void;
   onResetAll: () => void;
   onCopy: () => void;
@@ -119,7 +123,7 @@ export function EditPanel(p: EditPanelProps) {
       <section className="stack-sm">
         <h3>Save</h3>
         <div className="actions-row">
-          <button type="button" className="btn btn-sm btn-primary" disabled={!p.dirty} onClick={p.onSaveDevice}><Save size={14} aria-hidden="true" />Save on this device</button>
+          <button type="button" className="btn btn-sm btn-primary" disabled={!p.dirty || !p.canSave} onClick={p.onSaveLayout}><Save size={14} aria-hidden="true" />Save layout</button>
           <button type="button" className="btn btn-sm" disabled={!p.canUndo} onClick={p.onUndo}><Undo2 size={14} aria-hidden="true" />Undo</button>
         </div>
         {p.pendingRooms.length > 0 && (
@@ -131,12 +135,13 @@ export function EditPanel(p: EditPanelProps) {
             <button type="button" className="btn btn-sm" disabled={p.savingRooms} onClick={p.onSaveRooms}>Update tracker rooms</button>
           </div>
         )}
-        <p className="row-sub">To keep a layout on every device, copy the config and replace <code>src/house3d/house.config.json</code>. That repo is public, so leave out real measurements you want private.</p>
+        <p className="row-sub">Saved privately in the tracker's database, behind your sign-in, and used on all your devices.</p>
         <div className="actions-row">
           <button type="button" className="btn btn-sm" onClick={p.onCopy}><Clipboard size={14} aria-hidden="true" />Copy config</button>
           <button type="button" className="btn btn-sm" onClick={() => setImporting((v) => !v)}><Upload size={14} aria-hidden="true" />Paste config</button>
-          {(p.onDevice || p.dirty) && <button type="button" className="btn btn-sm" onClick={p.onResetAll}><RotateCcw size={14} aria-hidden="true" />Reset to built-in</button>}
+          {(p.hasSaved || p.dirty) && p.canSave && <button type="button" className="btn btn-sm" onClick={p.onResetAll}><RotateCcw size={14} aria-hidden="true" />Reset to built-in</button>}
         </div>
+        {p.deviceCopy && <button type="button" className="btn btn-sm" onClick={p.onOpenDeviceCopy}>Open the older copy saved in this browser</button>}
         {importing && (
           <div className="field">
             <label htmlFor="h3d-import">House config JSON</label>
