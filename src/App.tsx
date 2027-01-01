@@ -12,6 +12,11 @@ const House3DPage = lazy(() =>
   import("./pages/House3DPage").then((m) => ({ default: m.House3DPage }))
 );
 
+// Viewer for a hand-made house.glb in the private R2 bucket (/3d?source=glb).
+const HouseGlbPage = lazy(() =>
+  import("./pages/HouseGlbPage").then((m) => ({ default: m.HouseGlbPage }))
+);
+
 const LabelsPage = lazy(() =>
   import("./pages/LabelsPage").then((m) => ({ default: m.LabelsPage }))
 );
@@ -157,7 +162,11 @@ export function App() {
                   </div>
                 }
               >
-                <House3DPage navigate={navigate} />
+                {new URLSearchParams(locationKey.split("?")[1]).get("source") === "glb" ? (
+                  <HouseGlbPage navigate={navigate} />
+                ) : (
+                  <House3DPage navigate={navigate} />
+                )}
               </Suspense>
             )}
             {route.kind === "history" && <HistoryPage navigate={navigate} />}

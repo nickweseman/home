@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowUpRight, Check, ShieldCheck, X } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowUpRight, Check, QrCode, ShieldCheck, X } from "lucide-react";
 import { fetchAssetDetail, patchWatchApi } from "../api";
 import { ErrorBanner } from "./Feedback";
 import { CategoryTile } from "./Icons";
-import { StatusBadge, formatDaysRemaining } from "./StatusBadge";
+import { StatusBadge, formatDaysRemaining, formatRelativeDueDate } from "./StatusBadge";
 import { useToast } from "./Toast";
 import { formatCents } from "../../shared/status";
 import type { AssetDetail } from "../../shared/types";
@@ -13,9 +14,20 @@ interface Asset3DPanelProps {
   onClose: () => void;
   navigate: (to: string) => void;
   onAssetMutated?: () => void;
+  /** When false the panel is read-only: no control in it can change tracker data. */
+  allowWrites?: boolean;
+  /** Extra line about where the object sits in the 3D model. */
+  placementNote?: ReactNode;
 }
 
-export function Asset3DPanel({ assetId, onClose, navigate, onAssetMutated }: Asset3DPanelProps) {
+export function Asset3DPanel({
+  assetId,
+  onClose,
+  navigate,
+  onAssetMutated,
+  allowWrites = true,
+  placementNote,
+}: Asset3DPanelProps) {
   const toast = useToast();
   const [asset, setAsset] = useState<AssetDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -84,7 +96,38 @@ export function Asset3DPanel({ assetId, onClose, navigate, onAssetMutated }: Ass
             {asset.archived && <span className="tag tag-warn">Archived</span>}
           </div>
 
-          <div>
+          <dl className="h3d-facts">
+            <div>
+              <dt>Next due</dt>
+              <dd>{asset.next_due ? `${asset.next_due} (${formatRelativeDueDate(asset.next_due)})` : "Unknown"}</dd>
+            </div>
+            <div>
+              <dt>Last service</dt>
+              <dd>
+                {asset.service_history[0]
+                  ? `${asset.service_history[0].service_date}: ${asset.service_history[0].task}`
+                  : "None logged"}
+              </dd>
+            </div>
+            <div>
+              <dt>Age</dt>
+              <dd>
+                {asset.age?.label ?? "Unknown"}
+                {asset.age?.estimated_remaining_label ? `, ${asset.age.estimated_remaining_label}` : ""}
+              </dd>
+            </div>
+            <div>
+              <dt>Warranty</dt>
+              <dd>{asset.warranty?.label ?? "Unknown"}</dd>
+            </div>
+            <div>
+              <dt>Open watch items</dt>
+              <dd>{asset.open_watch_count}</dd>
+            </div>
+          </dl>
+          {placementNote}
+
+          <div className="actions-row">
             <a
               href={`/assets/${encodeURIComponent(asset.id)}`}
               className="btn btn-primary btn-sm"
@@ -96,9 +139,20 @@ export function Asset3DPanel({ assetId, onClose, navigate, onAssetMutated }: Ass
               Open full record
               <ArrowUpRight size={15} aria-hidden="true" />
             </a>
+            <a
+              href={`/labels?asset=${encodeURIComponent(asset.id)}`}
+              className="btn btn-sm"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate(`/labels?asset=${encodeURIComponent(asset.id)}`);
+              }}
+            >
+              <QrCode size={14} aria-hidden="true" />
+              QR label
+            </a>
           </div>
 
-          {asset.warranty && (
+          {asset.warranty?.label && asset.warranty_notes && (
             <div className="panel-section stack-xs">
               <h3 className="section-title-group">
                 <ShieldCheck size={15} aria-hidden="true" />
@@ -155,7 +209,7 @@ export function Asset3DPanel({ assetId, onClose, navigate, onAssetMutated }: Ass
                       <span className="row-sub tabular">
                         {w.status} · Noted {w.first_noted_date}
                       </span>
-                      {w.status !== "resolved" && (
+                      {allowWrites && w.status !== "resolved" && (
                         <button
                           type="button"
                           className="btn btn-sm"

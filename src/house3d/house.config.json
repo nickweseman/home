@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "name": "Placeholder two-story suburban house",
+  "verified": false,
+  "site": { "latitude": 30, "frontFaces": 180 },
+  "lot": { "x": -18, "z": -46, "w": 86, "d": 128 },
+  "foundation": 0.6,
+  "slab": 1,
+  "levels": [
+    { "id": "floor-1", "name": "First floor", "wallHeight": 9 },
+    { "id": "floor-2", "name": "Second floor", "wallHeight": 8.5 }
+  ],
+  "masses": [
+    {
+      "id": "main", "name": "Main house", "x": 0, "z": 0, "w": 50, "d": 34, "levels": 2,
+      "roof": { "style": "hip", "ridge": "x", "pitch": 0.55, "overhang": 1.6 }
+    },
+    {
+      "id": "garage-wing", "name": "Garage wing", "x": 29, "z": 34, "w": 21, "d": 21, "levels": 1,
+      "roof": { "style": "gable", "ridge": "z", "pitch": 0.6, "overhang": 1.3 }
+    }
+  ],
+  "rooms": [
+    { "id": "living", "name": "Living room", "level": 1, "x": 0, "z": 0, "w": 20, "d": 20, "kind": "living", "floor": "#c89a66", "aliases": ["family room", "den", "great room", "lounge"] },
+    { "id": "kitchen", "name": "Kitchen", "level": 1, "x": 20, "z": 0, "w": 16, "d": 16, "kind": "kitchen", "floor": "#e3d9c6", "aliases": ["under sink", "kitchen sink"] },
+    { "id": "breakfast", "name": "Breakfast room", "level": 1, "x": 36, "z": 0, "w": 14, "d": 16, "kind": "dining", "floor": "#e3d9c6", "aliases": ["dining room", "dining", "breakfast nook"] },
+    { "id": "study", "name": "Study", "level": 1, "x": 0, "z": 20, "w": 12, "d": 14, "kind": "office", "floor": "#8f6a48", "aliases": ["office", "home office", "library"] },
+    { "id": "entry", "name": "Entry", "level": 1, "x": 12, "z": 20, "w": 10, "d": 14, "kind": "entry", "floor": "#d9c7a8", "aliases": ["foyer", "front door", "entryway", "front entry"] },
+    { "id": "stairs", "name": "Stairs", "level": 1, "x": 22, "z": 20, "w": 4, "d": 14, "kind": "stairs", "floor": "#b58a5b", "aliases": ["staircase"] },
+    { "id": "hallway", "name": "Hallway", "level": 1, "x": 20, "z": 16, "w": 16, "d": 4, "kind": "hall", "floor": "#c89a66", "aliases": ["hall", "downstairs hall", "first floor hall"] },
+    { "id": "powder", "name": "Powder room", "level": 1, "x": 26, "z": 20, "w": 6, "d": 8, "kind": "powder", "floor": "#a9c4c6", "aliases": ["half bath", "downstairs bathroom", "guest bath"] },
+    { "id": "pantry", "name": "Pantry", "level": 1, "x": 32, "z": 20, "w": 4, "d": 8, "kind": "closet", "floor": "#d8ccb4", "aliases": [] },
+    { "id": "utility", "name": "Utility room", "level": 1, "x": 26, "z": 28, "w": 10, "d": 6, "kind": "utility", "floor": "#b9bcbd", "aliases": ["mechanical room", "utility closet"] },
+    { "id": "laundry", "name": "Laundry room", "level": 1, "x": 36, "z": 16, "w": 14, "d": 10, "kind": "laundry", "floor": "#b7c9d6", "aliases": ["washroom", "utility laundry"] },
+    { "id": "mudroom", "name": "Mudroom", "level": 1, "x": 36, "z": 26, "w": 14, "d": 8, "kind": "mudroom", "floor": "#a7a297", "aliases": ["back hall"] },
+    { "id": "garage", "name": "Garage", "level": 1, "x": 29, "z": 34, "w": 21, "d": 21, "kind": "garage", "floor": "#a3a5a6", "aliases": ["attached garage"] },
+
+    { "id": "primary-bedroom", "name": "Primary bedroom", "level": 2, "x": 0, "z": 0, "w": 18, "d": 20, "kind": "bedroom", "floor": "#b9a7c9", "aliases": ["master bedroom", "master", "main bedroom"] },
+    { "id": "bedroom-2", "name": "Bedroom 2", "level": 2, "x": 18, "z": 0, "w": 16, "d": 16, "kind": "bedroom", "floor": "#9fbfd1", "aliases": ["second bedroom", "guest room"] },
+    { "id": "bedroom-3", "name": "Bedroom 3", "level": 2, "x": 34, "z": 0, "w": 16, "d": 16, "kind": "bedroom", "floor": "#a8c9a4", "aliases": ["third bedroom"] },
+    { "id": "upstairs-hall", "name": "Upstairs hall", "level": 2, "x": 18, "z": 16, "w": 32, "d": 4, "kind": "hall", "floor": "#c9b596", "aliases": ["upstairs hallway", "landing", "second floor hall"] },
+    { "id": "primary-bath", "name": "Primary bath", "level": 2, "x": 0, "z": 20, "w": 10, "d": 14, "kind": "bath", "floor": "#a9c4c6", "aliases": ["master bath", "master bathroom", "primary bathroom"] },
+    { "id": "primary-closet", "name": "Primary closet", "level": 2, "x": 10, "z": 20, "w": 8, "d": 14, "kind": "closet", "floor": "#c9b596", "aliases": ["master closet", "walk-in closet"] },
+    { "id": "linen", "name": "Linen closet", "level": 2, "x": 18, "z": 20, "w": 4, "d": 14, "kind": "closet", "floor": "#d8ccb4", "aliases": ["hall closet"] },
+    { "id": "stairwell", "name": "Stairwell", "level": 2, "x": 22, "z": 20, "w": 4, "d": 14, "kind": "stairs", "floor": "#b58a5b", "aliases": ["top of stairs"] },
+    { "id": "game-room", "name": "Game room", "level": 2, "x": 26, "z": 20, "w": 14, "d": 14, "kind": "loft", "floor": "#d6a48a", "aliases": ["loft", "media room", "playroom", "bonus room"] },
+    { "id": "hall-bath", "name": "Hall bath", "level": 2, "x": 40, "z": 20, "w": 10, "d": 14, "kind": "bath", "floor": "#a9c4c6", "aliases": ["upstairs bathroom", "upstairs bath", "kids bath"] }
+  ],
+  "doors": [
+    { "between": ["living", "kitchen"], "open": true },
+    { "between": ["living", "hallway"], "open": true },
+    { "between": ["kitchen", "breakfast"], "open": true },
+    { "between": ["living", "entry"], "at": 0.5, "width": 5 },
+    { "between": ["study", "entry"], "at": 0.4, "width": 4 },
+    { "between": ["entry", "stairs"], "at": 0.86, "width": 3.4 },
+    { "between": ["kitchen", "hallway"], "at": 0.35, "width": 5 },
+    { "between": ["hallway", "powder"], "at": 0.5, "width": 2.6 },
+    { "between": ["hallway", "pantry"], "at": 0.5, "width": 2.6 },
+    { "between": ["hallway", "laundry"], "at": 0.5, "width": 3 },
+    { "between": ["breakfast", "laundry"], "at": 0.75, "width": 3 },
+    { "between": ["laundry", "mudroom"], "at": 0.3, "width": 3.2 },
+    { "between": ["utility", "mudroom"], "at": 0.5, "width": 3 },
+    { "between": ["mudroom", "garage"], "at": 0.3, "width": 3 },
+    { "between": ["primary-bedroom", "upstairs-hall"], "at": 0.5, "width": 3 },
+    { "between": ["primary-bedroom", "primary-bath"], "at": 0.6, "width": 3 },
+    { "between": ["primary-bath", "primary-closet"], "at": 0.3, "width": 2.8 },
+    { "between": ["bedroom-2", "upstairs-hall"], "at": 0.75, "width": 3 },
+    { "between": ["bedroom-3", "upstairs-hall"], "at": 0.3, "width": 3 },
+    { "between": ["upstairs-hall", "linen"], "at": 0.5, "width": 2.6 },
+    { "between": ["upstairs-hall", "stairwell"], "open": true },
+    { "between": ["upstairs-hall", "game-room"], "at": 0.5, "width": 6 },
+    { "between": ["upstairs-hall", "hall-bath"], "at": 0.4, "width": 2.8 }
+  ],
+  "exteriorDoors": [
+    { "id": "front-door", "room": "entry", "side": "front", "at": 0.5, "width": 3.4, "height": 7.2, "kind": "front", "color": "#9c3b2e" },
+    { "id": "patio-door", "room": "living", "side": "back", "at": 0.7, "width": 6, "height": 7, "kind": "glass" },
+    { "id": "garage-bay", "room": "garage", "side": "front", "at": 0.5, "width": 16, "height": 7.4, "kind": "garage", "color": "#efe9dd" }
+  ],
+  "windows": [
+    { "room": "living", "side": "back", "at": 0.25, "width": 6, "sill": 2, "height": 5.2, "blinds": true },
+    { "room": "living", "side": "left", "at": 0.5, "width": 7, "sill": 2, "height": 5.2, "blinds": true },
+    { "room": "kitchen", "side": "back", "at": 0.5, "width": 4, "sill": 4.1, "height": 3.2 },
+    { "room": "breakfast", "side": "back", "at": 0.5, "width": 8, "sill": 2, "height": 5.2, "blinds": true },
+    { "room": "breakfast", "side": "right", "at": 0.5, "width": 5, "sill": 2, "height": 5.2, "blinds": true },
+    { "room": "study", "side": "front", "at": 0.5, "width": 6, "sill": 2, "height": 5.2, "blinds": true },
+    { "room": "study", "side": "left", "at": 0.5, "width": 4, "sill": 2, "height": 5.2 },
+    { "room": "garage", "side": "right", "at": 0.6, "width": 3, "sill": 4.5, "height": 2.5 },
+    { "room": "primary-bedroom", "side": "back", "at": 0.5, "width": 8, "sill": 2.2, "height": 4.8, "blinds": true },
+    { "room": "primary-bedroom", "side": "left", "at": 0.5, "width": 5, "sill": 2.2, "height": 4.8, "blinds": true },
+    { "room": "bedroom-2", "side": "back", "at": 0.5, "width": 6, "sill": 2.2, "height": 4.8, "blinds": true },
+    { "room": "bedroom-3", "side": "back", "at": 0.5, "width": 6, "sill": 2.2, "height": 4.8, "blinds": true },
+    { "room": "bedroom-3", "side": "right", "at": 0.5, "width": 4, "sill": 2.2, "height": 4.8 },
+    { "room": "primary-bath", "side": "front", "at": 0.5, "width": 4, "sill": 4, "height": 3 },
+    { "room": "primary-closet", "side": "front", "at": 0.5, "width": 3, "sill": 3, "height": 4 },
+    { "room": "stairwell", "side": "front", "at": 0.5, "width": 2.4, "sill": 2, "height": 5 },
+    { "room": "game-room", "side": "front", "at": 0.5, "width": 7, "sill": 2.2, "height": 4.8, "blinds": true },
+    { "room": "hall-bath", "side": "right", "at": 0.5, "width": 3, "sill": 4, "height": 3 }
+  ],
+  "colors": {
+    "brick": "#b5745a",
+    "siding": "#e9dfcd",
+    "trim": "#fbf7ef",
+    "interiorWall": "#f4ede1",
+    "roof": "#5b5660",
+    "roofAlt": "#66606b",
+    "gutter": "#f4f1ea",
+    "grass": "#86b765",
+    "grassAlt": "#7dae5d",
+    "concrete": "#cfc9bf",
+    "fence": "#b98a5c",
+    "leaf": "#5f9a52",
+    "leafAlt": "#7cb562",
+    "trunk": "#7b5a3e",
+    "glass": "#a9d3e6"
+  },
+  "yard": {
+    "street": true,
+    "car": true,
+    "mailbox": true,
+    "fenceHeight": 6,
+    "patio": { "w": 22, "d": 12, "at": 2 },
+    "trees": [
+      { "x": -9, "z": 62, "size": 1.25, "kind": "oak" },
+      { "x": 10, "z": 66, "size": 0.9, "kind": "round" },
+      { "x": 60, "z": 50, "size": 0.9, "kind": "crepe" },
+      { "x": -10, "z": -34, "size": 1.3, "kind": "oak" },
+      { "x": 36, "z": -36, "size": 1, "kind": "pine" },
+      { "x": 47, "z": -33, "size": 1.25, "kind": "pine" },
+      { "x": 58, "z": -24, "size": 0.9, "kind": "crepe" }
+    ],
+    "sprinklerZones": [
+      { "id": "zone-front", "name": "Front lawn", "x": -16, "z": 42, "w": 42, "d": 24 },
+      { "id": "zone-back-left", "name": "Back lawn, left", "x": -16, "z": -42, "w": 38, "d": 26 },
+      { "id": "zone-back-right", "name": "Back lawn, right", "x": 27, "z": -42, "w": 38, "d": 38 }
+    ]
+  },
+  "blindsSchedule": { "open": 7, "close": 19.5 },
+  "wifiRadius": 24,
+  "bookmarks": [
+    { "id": "front", "label": "Front", "target": "house", "view": "exterior", "azimuth": 24, "elevation": 17, "distance": 92 },
+    { "id": "kitchen", "label": "Kitchen", "target": "kitchen", "view": "floor-1", "azimuth": 12, "elevation": 42, "distance": 27 },
+    { "id": "garage", "label": "Garage", "target": "garage", "view": "floor-1", "azimuth": -24, "elevation": 46, "distance": 36 },
+    { "id": "backyard", "label": "Backyard", "target": "house", "view": "exterior", "azimuth": 200, "elevation": 20, "distance": 92 },
+    { "id": "laundry", "label": "Laundry", "target": "laundry", "view": "floor-1", "azimuth": -60, "elevation": 44, "distance": 24 },
+    { "id": "upstairs", "label": "Upstairs", "target": "upstairs-hall", "view": "floor-2", "azimuth": 18, "elevation": 52, "distance": 66 }
+  ],
+  "placements": {
+    "refrigerator": { "room": "kitchen", "wall": "back", "at": 1.9 },
+    "dishwasher": { "room": "kitchen", "wall": "back", "at": 5.2 },
+    "garbage-disposal": { "room": "kitchen", "wall": "back", "at": 8, "y": 1.1 },
+    "oven-range": { "room": "kitchen", "wall": "back", "at": 12.4 },
+    "microwave": { "room": "kitchen", "wall": "back", "at": 12.4, "y": 5 },
+    "washer": { "room": "laundry", "wall": "right", "at": 3 },
+    "dryer": { "room": "laundry", "wall": "right", "at": 6 },
+    "water-heater": { "room": "garage", "wall": "right", "at": 2.2 },
+    "hvac-system": {
+      "room": "left-yard", "wall": "right", "at": 27,
+      "extras": [{ "kind": "air-handler", "room": "utility", "wall": "front", "at": 2.5 }]
+    },
+    "breaker-panel": { "room": "garage", "wall": "left", "at": 8, "y": 3.4 },
+    "main-water-shutoff": { "room": "garage", "wall": "right", "at": 6, "y": 1.2 },
+    "garage-door": { "room": "garage", "structure": "garage-door" },
+    "roof": { "structure": "roof" },
+    "gutters": { "structure": "gutters" },
+    "eufy-lock": { "room": "entry", "door": "front-door", "dx": 1.25, "y": 3.2 },
+    "eufy-doorbell": { "room": "entry", "door": "front-door", "dx": 2.5, "y": 3.9 },
+    "rachio-sprinkler": { "room": "right-yard", "wall": "left", "at": 29, "y": 3.8 },
+    "nest-thermostat": { "room": "hallway", "wall": "front", "at": 3.5, "y": 4.6 },
+    "smoke-co-detectors": {
+      "room": "hallway", "x": 8, "z": 2,
+      "extras": [
+        { "room": "living" }, { "room": "study" }, { "room": "upstairs-hall" },
+        { "room": "primary-bedroom" }, { "room": "bedroom-2" }, { "room": "bedroom-3" }, { "room": "game-room" }
+      ]
+    },
+    "deco-mesh": {
+      "room": "study", "wall": "left", "at": 2, "y": 2.6,
+      "extras": [{ "room": "game-room", "wall": "right", "at": 11.5, "y": 2.6 }, { "room": "breakfast", "wall": "right", "at": 14, "y": 2.6 }]
+    },
+    "yolink-water-sensor": {
+      "room": "garage", "x": 17.2, "z": 3.4,
+      "extras": [{ "room": "kitchen", "x": 9.3, "z": 2.9 }, { "room": "laundry", "x": 10.6, "z": 4.5 }]
+    },
+    "yoolax-blinds": { "room": "living", "structure": "blinds" }
+  }
+}
