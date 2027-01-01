@@ -1,6 +1,8 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { parseHouseConfig } from "../../src/house3d/config";
 import type { HouseLayout } from "../../shared/types";
+import type { Env } from "./env";
+import { handleApiError, readJsonBody } from "./http";
 import { ConflictError, ValidationError } from "../../shared/validation";
 
 const MAX_BYTES = 256 * 1024;
@@ -34,4 +36,17 @@ export async function deleteHouseLayout(db: D1Database, revision: string | null)
   if (!revision) throw new ValidationError("revision is required");
   const res = await db.prepare(`DELETE FROM house_layout WHERE id = 'main' AND revision = ?`).bind(revision).run();
   if (!res.meta.changes) throw new ConflictError(CHANGED);
+}
+
+/** GET, PUT and DELETE for /api/house-layout. */
+export async function handleHouseLayout(env: Env, request: Request): Promise<Response> {
+  try {
+    let layout: HouseLayout | null = null;
+    if (request.method === "PUT") layout = await saveHouseLayout(env.DB, await readJsonBody(request));
+    else if (request.method === "DELETE") await deleteHouseLayout(env.DB, new URL(request.url).searchParams.get("revision"));
+    else layout = await getHouseLayout(env.DB);
+    return Response.json({ layout }, { headers: { "Cache-Control": "no-store" } });
+  } catch (err) {
+    return handleApiError(err);
+  }
 }
