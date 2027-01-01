@@ -9,6 +9,7 @@ import {
   todayChicago,
 } from "../../shared/status";
 import type {
+  HouseLayout,
   AssetDetail,
   AssetListItem,
   AssetRow,
@@ -45,6 +46,7 @@ import {
   ValidationError,
 } from "../../shared/validation";
 import { csvEscape } from "./http";
+import { getHouseLayout } from "./houseLayout";
 
 const ASSET_CREATE_FIELDS = new Set([
   "id",
@@ -1061,12 +1063,14 @@ export async function exportAllJson(db: D1Database): Promise<{
   maintenance_rules: MaintenanceRuleRow[];
   service_history: ServiceHistoryRow[];
   watch_items: WatchItemRow[];
+  house_layout: HouseLayout | null;
 }> {
-  const [assets, rules, history, watch] = await Promise.all([
+  const [assets, rules, history, watch, layout] = await Promise.all([
     db.prepare(`SELECT * FROM assets ORDER BY id ASC`).all<AssetRow>(),
     db.prepare(`SELECT * FROM maintenance_rules ORDER BY asset_id ASC, category_key ASC`).all<MaintenanceRuleRow>(),
     db.prepare(`SELECT * FROM service_history ORDER BY service_date DESC, id ASC`).all<ServiceHistoryRow>(),
     db.prepare(`SELECT * FROM watch_items ORDER BY asset_id ASC, first_noted_date DESC, id ASC`).all<WatchItemRow>(),
+    getHouseLayout(db),
   ]);
 
   return {
@@ -1076,6 +1080,7 @@ export async function exportAllJson(db: D1Database): Promise<{
     maintenance_rules: rules.results,
     service_history: history.results,
     watch_items: watch.results,
+    house_layout: layout,
   };
 }
 

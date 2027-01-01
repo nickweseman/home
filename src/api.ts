@@ -4,6 +4,7 @@ import type {
   AssetListItem,
   ComputedRule,
   HistoryResponse,
+  HouseLayout,
   ServiceHistoryRow,
   SummaryResponse,
   WatchItemRow,
@@ -168,4 +169,17 @@ export function fetchHistory(params: {
   if (params.offset) sp.set("offset", String(params.offset));
   const qs = sp.toString();
   return apiFetch<HistoryResponse>(`/api/history${qs ? `?${qs}` : ""}`);
+}
+
+export async function fetchHouseLayout(): Promise<HouseLayout | null> {
+  return (await apiFetch<{ layout: HouseLayout | null }>("/api/house-layout", { cache: "no-store" })).layout;
+}
+
+export async function putHouseLayout(config: unknown, baseRevision: string | null): Promise<HouseLayout> {
+  const body = JSON.stringify({ config, base_revision: baseRevision });
+  return (await apiFetch<{ layout: HouseLayout }>("/api/house-layout", { method: "PUT", body })).layout;
+}
+
+export async function deleteHouseLayout(revision: string): Promise<void> {
+  await apiFetch(`/api/house-layout?revision=${encodeURIComponent(revision)}`, { method: "DELETE" });
 }

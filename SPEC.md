@@ -687,6 +687,23 @@ Acceptance:
 - A8.7 Merged to `master`, Pages production deployment succeeded, `/3d` behind
   Access.
 
+### Phase 9 — Private synced 3D layout (Amendment approved by Nick, 2027-01-01)
+
+Approved decision (2027-01-01): the owner's real layout is stored in D1, not in
+the public repo or one browser. This supersedes Phase 8's "no schema change"
+and device save.
+- Migration `0004_house_layout.sql`: one row (`config` JSON, `revision`,
+  `updated_at`). No row means the built-in layout.
+- `GET`/`PUT`/`DELETE /api/house-layout`, behind Access. The server validates
+  the config and returns 409 when the caller's revision is stale.
+- Not exposed through MCP. Included in the JSON backup.
+
+Acceptance:
+- A9.1 A layout saved on one device appears on another.
+- A9.2 A stale save is refused and the newer layout is kept.
+- A9.3 If the layout cannot be loaded, the page says so and saving is off.
+- A9.4 Unauthenticated `/api/house-layout` redirects to Access in production.
+
 ## Out of scope v1 (cut 2026-12-30 — do not re-add without Nick)
 
 - Real house 3D model content (`.blend`/`.glb` — never committed to repo; lives in R2 behind Access when created later), model upload UI, manual coordinates (manual coordinates superseded by Phase 8, 2027-01-01).
