@@ -658,9 +658,38 @@ Acceptance:
 - A7.6 `SPEC.md` updated with dated Phase 7 entry (`2026-12-30`); `AGENTS.md`
   updated; deployed to production (`master`) and live build SHA reported.
 
+### Phase 8 — Interactive procedural 3D house (Amendment approved by Nick, 2027-01-01)
+
+Replaces the Phase 5 placeholder dollhouse at `/3d` with a house generated in
+the browser from `src/house3d/house.config.json`, over live tracker data.
+
+Approved decisions (2027-01-01):
+- Geometry is generated from config at runtime; no GLB is built or committed.
+  This supersedes the "manual coordinates" item in Out of scope v1: placements
+  and dimensions are editable in config and in Edit mode.
+- Placement order: tracker `room`, then the placement table, then a category
+  default. No schema change; exact positions live in config or on the device.
+- The only tracker write from `/3d` is `PATCH /api/assets/:id {room}` (plus the
+  existing watch-item resolve), in Edit mode, on an explicit click.
+- The Phase 5 GLB viewer and `GET /api/model.glb` stay, at `/3d?source=glb`.
+
+Acceptance:
+- A8.1 Exterior, roof-off, x-ray, per-floor, floor-plan and walk views; day and
+  night; works at phone width.
+- A8.2 All 22 seeded assets placed; card, tooltip, search, filters, status
+  glow, heatmap, age, attention tour, service-history playback.
+- A8.3 Overlays: emergency, sprinklers, airflow, Wi-Fi, blinds and sun.
+- A8.4 Edit mode: drag, nudge, room resize, device save, config copy/paste,
+  tracker room save. Viewing writes nothing.
+- A8.5 Failed asset fetch shows the house and a clear notice, no assets.
+- A8.6 Tests cover config parsing, tracker room over config default, and
+  status-to-color mapping. README documents the config.
+- A8.7 Merged to `master`, Pages production deployment succeeded, `/3d` behind
+  Access.
+
 ## Out of scope v1 (cut 2026-12-30 — do not re-add without Nick)
 
-- Real house 3D model content (`.blend`/`.glb` — never committed to repo; lives in R2 behind Access when created later), model upload UI, manual coordinates.
+- Real house 3D model content (`.blend`/`.glb` — never committed to repo; lives in R2 behind Access when created later), model upload UI, manual coordinates (manual coordinates superseded by Phase 8, 2027-01-01).
 - Alerts/notifications/email/push/Todoist/cron/scheduled jobs of any kind.
 - File uploads (photos/receipts/manuals stored in app).
 - Warranty-tracker integration; Monarch/email receipt archaeology or any
